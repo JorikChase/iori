@@ -6,7 +6,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-19T00:21:02Z",
+  "lastCrawl": "2026-11-11T15:13:22Z",
   "googleCanonical": "https://iori.me/",
   "userCanonical": "https://iori.me/",
   "sitemaps": [
@@ -26,11 +26,13 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T23:54:49Z",
+  "lastCrawl": "2026-11-09T01:05:45Z",
   "googleCanonical": "https://iori.me/4cube.html",
   "userCanonical": "https://iori.me/4cube.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/portfolio.html?cat=dimensions",
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -41,11 +43,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-11T21:07:26Z",
+  "lastCrawl": "2026-10-23T07:14:50Z",
   "googleCanonical": "https://iori.me/4cube_volume.html",
   "userCanonical": "https://iori.me/4cube_volume.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -56,14 +62,13 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-18T00:54:58Z",
+  "lastCrawl": "2026-11-11T09:21:57Z",
   "googleCanonical": "https://iori.me/aquarium.html",
   "userCanonical": "https://iori.me/aquarium.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
-  "referring": null
+  "sitemaps": null,
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://iori.me/bismuth-fluid.html",
@@ -72,11 +77,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-11T08:46:01Z",
+  "lastCrawl": "2026-11-04T19:40:22Z",
   "googleCanonical": "https://iori.me/bismuth-fluid.html",
   "userCanonical": "https://iori.me/bismuth-fluid.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -90,8 +96,12 @@
   "lastCrawl": "2026-08-31T03:16:34Z",
   "googleCanonical": "https://iori.me/bubbles.html",
   "userCanonical": "https://iori.me/bubbles.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -102,11 +112,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-04T09:05:18Z",
+  "lastCrawl": "2026-10-23T21:16:50Z",
   "googleCanonical": "https://iori.me/civilisation-builder.html",
   "userCanonical": "https://iori.me/civilisation-builder.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -117,11 +128,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-20T05:09:58Z",
+  "lastCrawl": "2026-11-06T09:58:39Z",
   "googleCanonical": "https://iori.me/cracks-aberration.html",
   "userCanonical": "https://iori.me/cracks-aberration.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -132,7 +144,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-08T02:12:23Z",
+  "lastCrawl": "2026-10-31T18:18:19Z",
   "googleCanonical": "https://iori.me/cracks.html",
   "userCanonical": "https://iori.me/cracks.html",
   "sitemaps": [
@@ -151,14 +163,16 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T18:09:49Z",
+  "lastCrawl": "2026-11-05T00:02:26Z",
   "googleCanonical": "https://iori.me/crystalize.html",
   "userCanonical": "https://iori.me/crystalize.html",
   "sitemaps": [
    "https://iori.me/sitemap-iori.xml",
    "https://iori.me/sitemap.xml"
   ],
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://iori.me/dandelion-cycle.html",
@@ -167,11 +181,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-17T10:22:26Z",
+  "lastCrawl": "2026-11-08T21:16:05Z",
   "googleCanonical": "https://iori.me/dandelion-cycle.html",
   "userCanonical": "https://iori.me/dandelion-cycle.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -187,26 +202,22 @@
   "userCanonical": "https://iori.me/death.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
  {
   "url": "https://iori.me/diffusion-fluid.html",
   "verdict": "NEUTRAL",
-  "coverage": "Discovered - currently not indexed",
+  "coverage": "URL is unknown to Google",
   "indexing": "INDEXING_STATE_UNSPECIFIED",
   "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
   "lastCrawl": null,
   "googleCanonical": null,
   "userCanonical": null,
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
-  "referring": [
-   "https://iori.me/sitemap.xml"
-  ]
+  "sitemaps": null,
+  "referring": null
  },
  {
   "url": "https://iori.me/disphere-inverse.html",
@@ -215,7 +226,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-10T19:37:50Z",
+  "lastCrawl": "2026-11-09T01:27:04Z",
   "googleCanonical": "https://iori.me/disphere-inverse.html",
   "userCanonical": "https://iori.me/disphere-inverse.html",
   "sitemaps": [
@@ -234,11 +245,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-16T01:50:28Z",
+  "lastCrawl": "2026-11-04T17:25:30Z",
   "googleCanonical": "https://iori.me/disphere-ray.html",
   "userCanonical": "https://iori.me/disphere-ray.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -254,6 +266,7 @@
   "userCanonical": "https://iori.me/disphere-symmetry.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -264,11 +277,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-19T07:43:52Z",
+  "lastCrawl": "2026-11-07T19:23:52Z",
   "googleCanonical": "https://iori.me/disphere.html",
   "userCanonical": "https://iori.me/disphere.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/star.html",
    "https://iori.me/sitemap.xml"
   ]
@@ -283,11 +297,9 @@
   "lastCrawl": "2026-10-19T05:43:58Z",
   "googleCanonical": "https://iori.me/dither-types.html",
   "userCanonical": "https://iori.me/dither-types.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html",
    "https://iori.me/sitemap.xml"
   ]
@@ -299,11 +311,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-11T19:52:16Z",
+  "lastCrawl": "2026-11-05T03:33:03Z",
   "googleCanonical": "https://iori.me/ember-engine.html",
   "userCanonical": "https://iori.me/ember-engine.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -314,14 +330,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T22:24:40Z",
+  "lastCrawl": "2026-11-08T01:44:31Z",
   "googleCanonical": "https://iori.me/flame-simulation.html",
   "userCanonical": "https://iori.me/flame-simulation.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -332,11 +346,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-13T11:17:50Z",
+  "lastCrawl": "2026-10-20T20:34:08Z",
   "googleCanonical": "https://iori.me/flame-strains.html",
   "userCanonical": "https://iori.me/flame-strains.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/iori_INDEX.html"
   ]
  },
@@ -347,14 +365,13 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-12T20:49:40Z",
+  "lastCrawl": "2026-11-10T10:16:12Z",
   "googleCanonical": "https://iori.me/flame.html",
   "userCanonical": "https://iori.me/flame.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/game-of-life.html",
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -365,11 +382,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-16T00:01:48Z",
+  "lastCrawl": "2026-11-07T15:58:43Z",
   "googleCanonical": "https://iori.me/fluid.html",
   "userCanonical": "https://iori.me/fluid.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -380,30 +398,45 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-10T22:45:03Z",
+  "lastCrawl": "2026-11-04T13:52:50Z",
   "googleCanonical": "https://iori.me/fractal-dimension.html",
   "userCanonical": "https://iori.me/fractal-dimension.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
  {
-  "url": "https://iori.me/fractals.html",
-  "verdict": "NEUTRAL",
-  "coverage": "Crawled - currently not indexed",
+  "url": "https://iori.me/fractal-engine/",
+  "verdict": "PASS",
+  "coverage": "Submitted and indexed",
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-24T20:42:09Z",
-  "googleCanonical": "https://iori.me/fractals.html",
-  "userCanonical": "https://iori.me/fractals.html",
+  "lastCrawl": "2026-10-27T17:51:42Z",
+  "googleCanonical": "https://iori.me/fractal-engine/",
+  "userCanonical": "https://iori.me/fractal-engine/",
   "sitemaps": null,
   "referring": [
-   "https://iori.me/portfolio.html",
-   "https://3die.fr/fractals.html",
-   "https://iori.me/sitemap.xml",
-   "https://3die.fr/"
+   "https://iori.me/"
+  ]
+ },
+ {
+  "url": "https://iori.me/fractal-engine/paper.html",
+  "verdict": "PASS",
+  "coverage": "Submitted and indexed",
+  "indexing": "INDEXING_ALLOWED",
+  "fetch": "SUCCESSFUL",
+  "robots": "ALLOWED",
+  "lastCrawl": "2026-11-11T22:35:35Z",
+  "googleCanonical": "https://iori.me/fractal-engine/paper.html",
+  "userCanonical": "https://iori.me/fractal-engine/paper.html",
+  "sitemaps": [
+   "https://iori.me/sitemap.xml"
+  ],
+  "referring": [
+   "https://iori.me/"
   ]
  },
  {
@@ -413,14 +446,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-13T23:23:56Z",
+  "lastCrawl": "2026-11-06T09:56:16Z",
   "googleCanonical": "https://iori.me/fungal-growth.html",
   "userCanonical": "https://iori.me/fungal-growth.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -431,19 +462,30 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T12:12:10Z",
+  "lastCrawl": "2026-11-10T10:34:10Z",
   "googleCanonical": "https://iori.me/game-of-life.html",
   "userCanonical": "https://iori.me/game-of-life.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
  {
   "url": "https://iori.me/iori.html",
+  "verdict": "NEUTRAL",
+  "coverage": "URL is unknown to Google",
+  "indexing": "INDEXING_STATE_UNSPECIFIED",
+  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
+  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+  "lastCrawl": null,
+  "googleCanonical": null,
+  "userCanonical": null,
+  "sitemaps": null,
+  "referring": null
+ },
+ {
+  "url": "https://iori.me/iris-engine/",
   "verdict": "NEUTRAL",
   "coverage": "Discovered - currently not indexed",
   "indexing": "INDEXING_STATE_UNSPECIFIED",
@@ -461,29 +503,13 @@
   ]
  },
  {
-  "url": "https://iori.me/iris-engine/",
-  "verdict": "NEUTRAL",
-  "coverage": "Discovered - currently not indexed",
-  "indexing": "INDEXING_STATE_UNSPECIFIED",
-  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
-  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
-  "lastCrawl": null,
-  "googleCanonical": null,
-  "userCanonical": null,
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
-  "referring": null
- },
- {
   "url": "https://iori.me/iris.html",
   "verdict": "PASS",
   "coverage": "Submitted and indexed",
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-17T07:50:28Z",
+  "lastCrawl": "2026-11-09T10:36:07Z",
   "googleCanonical": "https://iori.me/iris.html",
   "userCanonical": "https://iori.me/iris.html",
   "sitemaps": null,
@@ -501,11 +527,9 @@
   "lastCrawl": "2026-08-12T02:16:30Z",
   "googleCanonical": "https://iori.me/lambda_cognition.html",
   "userCanonical": "https://iori.me/lambda_cognition.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -519,8 +543,12 @@
   "lastCrawl": "2026-10-15T17:54:47Z",
   "googleCanonical": "https://iori.me/lighter-flame.html",
   "userCanonical": "https://iori.me/lighter-flame.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -531,11 +559,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-15T19:49:44Z",
+  "lastCrawl": "2026-11-10T22:15:53Z",
   "googleCanonical": "https://iori.me/lili.html",
   "userCanonical": "https://iori.me/lili.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap-iori.xml"
   ]
  },
@@ -549,8 +581,12 @@
   "lastCrawl": "2026-08-29T17:52:05Z",
   "googleCanonical": "https://iori.me/liquid-automata.html",
   "userCanonical": "https://iori.me/liquid-automata.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -561,29 +597,30 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T06:35:29Z",
+  "lastCrawl": "2026-11-07T09:05:13Z",
   "googleCanonical": "https://iori.me/mandelbrot-gs.html",
   "userCanonical": "https://iori.me/mandelbrot-gs.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/fractal-engine/paper.html",
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
  {
   "url": "https://iori.me/maska.html",
-  "verdict": "NEUTRAL",
-  "coverage": "Discovered - currently not indexed",
-  "indexing": "INDEXING_STATE_UNSPECIFIED",
-  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
-  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
-  "lastCrawl": null,
-  "googleCanonical": null,
-  "userCanonical": null,
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "verdict": "PASS",
+  "coverage": "Submitted and indexed",
+  "indexing": "INDEXING_ALLOWED",
+  "fetch": "SUCCESSFUL",
+  "robots": "ALLOWED",
+  "lastCrawl": "2026-11-08T20:01:05Z",
+  "googleCanonical": "https://iori.me/maska.html",
+  "userCanonical": "https://iori.me/maska.html",
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
+   "https://iori.me/multiOS.html",
    "https://iori.me/dither-types.html",
    "https://iori.me/sitemap.xml"
   ]
@@ -595,7 +632,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-01T09:54:02Z",
+  "lastCrawl": "2026-10-26T02:17:28Z",
   "googleCanonical": "https://iori.me/meta-iris.html",
   "userCanonical": "https://iori.me/meta-iris.html",
   "sitemaps": [
@@ -603,6 +640,7 @@
    "https://iori.me/sitemap.xml"
   ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -613,7 +651,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T14:42:11Z",
+  "lastCrawl": "2026-11-05T10:34:48Z",
   "googleCanonical": "https://iori.me/mirrorbrot-16k.html",
   "userCanonical": "https://iori.me/mirrorbrot-16k.html",
   "sitemaps": [
@@ -621,6 +659,8 @@
    "https://iori.me/sitemap.xml"
   ],
   "referring": [
+   "https://iori.me/mandelbrot-gs.html",
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -631,11 +671,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-13T03:08:29Z",
+  "lastCrawl": "2026-10-13T11:43:02Z",
   "googleCanonical": "https://iori.me/mirrorbrot.html",
   "userCanonical": "https://iori.me/mirrorbrot.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -646,7 +687,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-11T06:00:34Z",
+  "lastCrawl": "2026-11-10T00:46:09Z",
   "googleCanonical": "https://iori.me/moshine/",
   "userCanonical": "https://iori.me/moshine/",
   "sitemaps": [
@@ -663,11 +704,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-13T17:24:50Z",
+  "lastCrawl": "2026-11-04T20:31:33Z",
   "googleCanonical": "https://iori.me/multiOS.html",
   "userCanonical": "https://iori.me/multiOS.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html?cat=materials",
    "https://iori.me/portfolio.html"
   ]
@@ -679,7 +721,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-03T09:24:56Z",
+  "lastCrawl": "2026-11-06T17:31:50Z",
   "googleCanonical": "https://iori.me/mycelium.html",
   "userCanonical": "https://iori.me/mycelium.html",
   "sitemaps": [
@@ -687,6 +729,7 @@
    "https://iori.me/sitemap.xml"
   ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -697,11 +740,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-10T23:22:34Z",
+  "lastCrawl": "2026-11-01T07:49:21Z",
   "googleCanonical": "https://iori.me/nasal-wave.html",
   "userCanonical": "https://iori.me/nasal-wave.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -715,28 +759,23 @@
   "lastCrawl": "2026-08-29T05:25:43Z",
   "googleCanonical": "https://iori.me/orbitals.html",
   "userCanonical": "https://iori.me/orbitals.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
  {
   "url": "https://iori.me/petri/",
   "verdict": "NEUTRAL",
-  "coverage": "Discovered - currently not indexed",
+  "coverage": "URL is unknown to Google",
   "indexing": "INDEXING_STATE_UNSPECIFIED",
   "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
   "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
   "lastCrawl": null,
   "googleCanonical": null,
   "userCanonical": null,
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": null
  },
  {
@@ -746,11 +785,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-19T20:12:56Z",
+  "lastCrawl": "2026-11-04T17:23:23Z",
   "googleCanonical": "https://iori.me/portfolio.html",
   "userCanonical": "https://iori.me/portfolio.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/webgl.html",
    "https://iori.me/sitemap.xml"
   ]
@@ -762,7 +805,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-15T10:24:47Z",
+  "lastCrawl": "2026-11-07T11:13:19Z",
   "googleCanonical": "https://iori.me/procedural-flame.html",
   "userCanonical": "https://iori.me/procedural-flame.html",
   "sitemaps": [
@@ -770,6 +813,7 @@
    "https://iori.me/sitemap.xml"
   ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -780,11 +824,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-21T16:54:24Z",
+  "lastCrawl": "2026-11-03T08:40:22Z",
   "googleCanonical": "https://iori.me/sigmoid-helix.html",
   "userCanonical": "https://iori.me/sigmoid-helix.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -795,11 +840,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-04T05:20:17Z",
+  "lastCrawl": "2026-11-01T05:19:21Z",
   "googleCanonical": "https://iori.me/slime-mold.html",
   "userCanonical": "https://iori.me/slime-mold.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -810,7 +856,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-16T06:50:29Z",
+  "lastCrawl": "2026-11-06T20:53:01Z",
   "googleCanonical": "https://iori.me/socci.html",
   "userCanonical": "https://iori.me/socci.html",
   "sitemaps": null,
@@ -839,7 +885,7 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-04T17:03:29Z",
+  "lastCrawl": "2026-11-05T08:42:17Z",
   "googleCanonical": "https://iori.me/three-body.html",
   "userCanonical": "https://iori.me/three-body.html",
   "sitemaps": [
@@ -847,6 +893,7 @@
    "https://iori.me/sitemap.xml"
   ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml",
    "https://iori.me/fractals.html"
   ]
@@ -858,11 +905,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-17T19:59:32Z",
+  "lastCrawl": "2026-11-10T00:08:37Z",
   "googleCanonical": "https://iori.me/two-body.html",
   "userCanonical": "https://iori.me/two-body.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html",
    "https://iori.me/sitemap.xml"
   ]
@@ -874,11 +922,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-19T16:56:06Z",
+  "lastCrawl": "2026-10-23T00:26:17Z",
   "googleCanonical": "https://iori.me/umprum.html",
   "userCanonical": "https://iori.me/umprum.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
@@ -889,47 +941,17 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-15T19:51:46Z",
+  "lastCrawl": "2026-11-06T20:38:38Z",
   "googleCanonical": "https://iori.me/universe.html",
   "userCanonical": "https://iori.me/universe.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap.xml"
   ]
  },
  {
   "url": "https://iori.me/voxel-flame.html",
-  "verdict": "NEUTRAL",
-  "coverage": "URL is unknown to Google",
-  "indexing": "INDEXING_STATE_UNSPECIFIED",
-  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
-  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
-  "lastCrawl": null,
-  "googleCanonical": null,
-  "userCanonical": null,
-  "sitemaps": null,
-  "referring": null
- },
- {
-  "url": "https://iori.me/voxel-flames-3d.html",
-  "verdict": "PASS",
-  "coverage": "Submitted and indexed",
-  "indexing": "INDEXING_ALLOWED",
-  "fetch": "SUCCESSFUL",
-  "robots": "ALLOWED",
-  "lastCrawl": "2026-10-18T21:31:51Z",
-  "googleCanonical": "https://iori.me/voxel-flames-3d.html",
-  "userCanonical": "https://iori.me/voxel-flames-3d.html",
-  "sitemaps": null,
-  "referring": [
-   "https://iori.me/iori_INDEX.html"
-  ]
- },
- {
-  "url": "https://iori.me/voxel-flames.html",
   "verdict": "NEUTRAL",
   "coverage": "Discovered - currently not indexed",
   "indexing": "INDEXING_STATE_UNSPECIFIED",
@@ -943,8 +965,38 @@
    "https://iori.me/sitemap.xml"
   ],
   "referring": [
-   "https://iori.me/portfolio.html"
+   "https://iori.me/",
+   "https://iori.me/iori_INDEX.html"
   ]
+ },
+ {
+  "url": "https://iori.me/voxel-flames-3d.html",
+  "verdict": "PASS",
+  "coverage": "Submitted and indexed",
+  "indexing": "INDEXING_ALLOWED",
+  "fetch": "SUCCESSFUL",
+  "robots": "ALLOWED",
+  "lastCrawl": "2026-11-11T00:17:36Z",
+  "googleCanonical": "https://iori.me/voxel-flames-3d.html",
+  "userCanonical": "https://iori.me/voxel-flames-3d.html",
+  "sitemaps": null,
+  "referring": [
+   "https://iori.me/",
+   "https://iori.me/iori_INDEX.html"
+  ]
+ },
+ {
+  "url": "https://iori.me/voxel-flames.html",
+  "verdict": "NEUTRAL",
+  "coverage": "URL is unknown to Google",
+  "indexing": "INDEXING_STATE_UNSPECIFIED",
+  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
+  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+  "lastCrawl": null,
+  "googleCanonical": null,
+  "userCanonical": null,
+  "sitemaps": null,
+  "referring": null
  },
  {
   "url": "https://iori.me/voxel-sandbox.html",
@@ -953,11 +1005,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-20T17:19:35Z",
+  "lastCrawl": "2026-11-05T07:18:22Z",
   "googleCanonical": "https://iori.me/voxel-sandbox.html",
   "userCanonical": "https://iori.me/voxel-sandbox.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -973,6 +1026,7 @@
   "userCanonical": "https://iori.me/voxel-scale-less.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -983,11 +1037,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T20:50:51Z",
+  "lastCrawl": "2026-11-07T13:43:19Z",
   "googleCanonical": "https://iori.me/voxel-terrain.html",
   "userCanonical": "https://iori.me/voxel-terrain.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -998,14 +1053,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-11T01:15:08Z",
+  "lastCrawl": "2026-11-05T07:27:17Z",
   "googleCanonical": "https://iori.me/watercolor.html",
   "userCanonical": "https://iori.me/watercolor.html",
-  "sitemaps": [
-   "https://iori.me/sitemap-iori.xml",
-   "https://iori.me/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -1016,11 +1069,15 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-18T22:28:27Z",
+  "lastCrawl": "2026-10-27T04:38:31Z",
   "googleCanonical": "https://iori.me/web.html",
   "userCanonical": "https://iori.me/web.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/web3d.html",
    "https://iori.me/star.html"
   ]
@@ -1032,11 +1089,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-10T22:07:33Z",
+  "lastCrawl": "2026-10-22T18:45:25Z",
   "googleCanonical": "https://iori.me/web3d.html",
   "userCanonical": "https://iori.me/web3d.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/portfolio.html"
   ]
  },
@@ -1050,8 +1108,12 @@
   "lastCrawl": "2026-08-25T15:13:49Z",
   "googleCanonical": "https://iori.me/webgl.html",
   "userCanonical": "https://iori.me/webgl.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://iori.me/sitemap-iori.xml",
+   "https://iori.me/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://iori.me/sitemap-iori.xml",
    "https://iori.me/sitemap.xml"
   ]
@@ -1063,12 +1125,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-17T05:20:30Z",
+  "lastCrawl": "2026-11-01T20:55:12Z",
   "googleCanonical": "https://3die.fr/",
   "userCanonical": "https://3die.fr/",
   "sitemaps": null,
   "referring": [
-   "https://iori.me/mandelbrot-gs.html",
+   "https://iori.me/",
    "https://3die.fr/game.html",
    "https://vouchery.kreativnicesko.cz/galerie-kreativcu/d352b239-7098-4eea-b918-898f3097e628"
   ]
@@ -1097,7 +1159,9 @@
   "googleCanonical": "https://3die.fr/blackjach/",
   "userCanonical": "https://3die.fr/blackjach/",
   "sitemaps": null,
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/crow_archduke.html",
@@ -1109,28 +1173,41 @@
   "lastCrawl": "2026-10-17T21:14:32Z",
   "googleCanonical": "https://3die.fr/crow_archduke.html",
   "userCanonical": "https://3die.fr/crow_archduke.html",
-  "sitemaps": [
-   "https://3die.fr/sitemap-3die.xml",
-   "https://3die.fr/sitemap.xml"
-  ],
-  "referring": null
+  "sitemaps": null,
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/darkwood.html",
-  "verdict": "NEUTRAL",
-  "coverage": "Crawled - currently not indexed",
+  "verdict": "PASS",
+  "coverage": "Submitted and indexed",
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-09-02T12:31:36Z",
+  "lastCrawl": "2026-11-01T02:49:21Z",
   "googleCanonical": "https://3die.fr/darkwood.html",
   "userCanonical": "https://3die.fr/darkwood.html",
-  "sitemaps": [
-   "https://3die.fr/sitemap-3die.xml",
-   "https://3die.fr/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/sitemap.xml"
+  ]
+ },
+ {
+  "url": "https://3die.fr/fractals.html",
+  "verdict": "NEUTRAL",
+  "coverage": "Page with redirect",
+  "indexing": "INDEXING_ALLOWED",
+  "fetch": "SUCCESSFUL",
+  "robots": "ALLOWED",
+  "lastCrawl": "2026-08-24T20:42:09Z",
+  "googleCanonical": "https://iori.me/fractals.html",
+  "userCanonical": "https://iori.me/fractals.html",
+  "sitemaps": null,
+  "referring": [
+   "https://iori.me/",
+   "https://3die.fr/"
   ]
  },
  {
@@ -1145,6 +1222,7 @@
   "userCanonical": "https://3die.fr/game.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://iori.me/game.html",
    "https://3die.fr/portfolio.html"
   ]
@@ -1159,11 +1237,10 @@
   "lastCrawl": "2026-10-13T10:02:50Z",
   "googleCanonical": "https://3die.fr/game_multiplayer.html",
   "userCanonical": "https://3die.fr/game_multiplayer.html",
-  "sitemaps": [
-   "https://3die.fr/sitemap-3die.xml",
-   "https://3die.fr/sitemap.xml"
-  ],
-  "referring": null
+  "sitemaps": null,
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/indent.html",
@@ -1172,14 +1249,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-14T05:39:09Z",
+  "lastCrawl": "2026-11-03T10:48:52Z",
   "googleCanonical": "https://3die.fr/indent.html",
   "userCanonical": "https://3die.fr/indent.html",
-  "sitemaps": [
-   "https://3die.fr/sitemap-3die.xml",
-   "https://3die.fr/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/sitemap.xml",
    "https://3die.fr/sitemap-3die.xml"
   ]
@@ -1191,11 +1266,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-15T02:09:40Z",
+  "lastCrawl": "2026-11-08T23:46:51Z",
   "googleCanonical": "https://3die.fr/info.html",
   "userCanonical": "https://3die.fr/info.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/"
   ]
  },
@@ -1210,6 +1286,21 @@
   "googleCanonical": "https://3die.fr/jachym.html",
   "userCanonical": "https://3die.fr/jachym.html",
   "sitemaps": null,
+  "referring": [
+   "https://iori.me/"
+  ]
+ },
+ {
+  "url": "https://3die.fr/metafractal.html",
+  "verdict": "NEUTRAL",
+  "coverage": "URL is unknown to Google",
+  "indexing": "INDEXING_STATE_UNSPECIFIED",
+  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
+  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+  "lastCrawl": null,
+  "googleCanonical": null,
+  "userCanonical": null,
+  "sitemaps": null,
   "referring": null
  },
  {
@@ -1223,7 +1314,9 @@
   "googleCanonical": "https://3die.fr/metyou.html",
   "userCanonical": "https://3die.fr/metyou.html",
   "sitemaps": null,
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/moises.html",
@@ -1232,14 +1325,16 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-31T23:49:27Z",
+  "lastCrawl": "2026-10-24T19:56:57Z",
   "googleCanonical": "https://3die.fr/moises.html",
   "userCanonical": "https://3die.fr/moises.html",
   "sitemaps": [
    "https://3die.fr/sitemap-3die.xml",
    "https://3die.fr/sitemap.xml"
   ],
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/music.html",
@@ -1252,7 +1347,9 @@
   "googleCanonical": "https://3die.fr/music.html",
   "userCanonical": "https://3die.fr/music.html",
   "sitemaps": null,
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/pi.html",
@@ -1261,11 +1358,13 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-20T17:38:09Z",
+  "lastCrawl": "2026-11-03T11:10:25Z",
   "googleCanonical": "https://3die.fr/pi.html",
   "userCanonical": "https://3die.fr/pi.html",
   "sitemaps": null,
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/poster.html",
@@ -1274,13 +1373,27 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-08-21T14:41:05Z",
+  "lastCrawl": "2026-11-03T10:52:30Z",
   "googleCanonical": "https://3die.fr/poster.html",
   "userCanonical": "https://3die.fr/poster.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/sitemap.xml"
   ]
+ },
+ {
+  "url": "https://3die.fr/radiance-fields.html",
+  "verdict": "NEUTRAL",
+  "coverage": "URL is unknown to Google",
+  "indexing": "INDEXING_STATE_UNSPECIFIED",
+  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
+  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+  "lastCrawl": null,
+  "googleCanonical": null,
+  "userCanonical": null,
+  "sitemaps": null,
+  "referring": null
  },
  {
   "url": "https://3die.fr/shop.html",
@@ -1289,12 +1402,30 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-19T08:58:53Z",
+  "lastCrawl": "2026-10-31T02:25:11Z",
   "googleCanonical": "https://3die.fr/shop.html",
   "userCanonical": "https://3die.fr/shop.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/"
+  ]
+ },
+ {
+  "url": "https://3die.fr/silviculture.html",
+  "verdict": "NEUTRAL",
+  "coverage": "Discovered - currently not indexed",
+  "indexing": "INDEXING_STATE_UNSPECIFIED",
+  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
+  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
+  "lastCrawl": null,
+  "googleCanonical": null,
+  "userCanonical": null,
+  "sitemaps": [
+   "https://3die.fr/sitemap-3die.xml"
+  ],
+  "referring": [
+   "https://iori.me/"
   ]
  },
  {
@@ -1304,11 +1435,12 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-10-17T00:20:29Z",
+  "lastCrawl": "2026-11-10T19:45:53Z",
   "googleCanonical": "https://3die.fr/start.html",
   "userCanonical": "https://3die.fr/start.html",
   "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/"
   ]
  },
@@ -1323,7 +1455,9 @@
   "googleCanonical": "https://3die.fr/sudoku.html",
   "userCanonical": "https://3die.fr/sudoku.html",
   "sitemaps": null,
-  "referring": null
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/tboi2.html",
@@ -1335,11 +1469,9 @@
   "lastCrawl": "2026-10-16T19:20:29Z",
   "googleCanonical": "https://3die.fr/tboi2.html",
   "userCanonical": "https://3die.fr/tboi2.html",
-  "sitemaps": [
-   "https://3die.fr/sitemap-3die.xml",
-   "https://3die.fr/sitemap.xml"
-  ],
+  "sitemaps": null,
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/portfolio.html"
   ]
  },
@@ -1353,8 +1485,12 @@
   "lastCrawl": "2026-10-17T17:31:59Z",
   "googleCanonical": "https://3die.fr/tomasek.html",
   "userCanonical": "https://3die.fr/tomasek.html",
-  "sitemaps": null,
+  "sitemaps": [
+   "https://3die.fr/sitemap-3die.xml",
+   "https://3die.fr/sitemap.xml"
+  ],
   "referring": [
+   "https://iori.me/",
    "https://3die.fr/sitemap.xml"
   ]
  },
@@ -1365,23 +1501,34 @@
   "indexing": "INDEXING_ALLOWED",
   "fetch": "SUCCESSFUL",
   "robots": "ALLOWED",
-  "lastCrawl": "2026-09-08T05:47:12Z",
+  "lastCrawl": "2026-11-10T17:15:50Z",
   "googleCanonical": "https://3die.fr/univerzum.html",
   "userCanonical": "https://3die.fr/univerzum.html",
-  "sitemaps": null,
-  "referring": null
+  "sitemaps": [
+   "https://3die.fr/sitemap-3die.xml",
+   "https://3die.fr/sitemap.xml"
+  ],
+  "referring": [
+   "https://iori.me/"
+  ]
  },
  {
   "url": "https://3die.fr/websites.html",
-  "verdict": "NEUTRAL",
-  "coverage": "URL is unknown to Google",
-  "indexing": "INDEXING_STATE_UNSPECIFIED",
-  "fetch": "PAGE_FETCH_STATE_UNSPECIFIED",
-  "robots": "ROBOTS_TXT_STATE_UNSPECIFIED",
-  "lastCrawl": null,
-  "googleCanonical": null,
-  "userCanonical": null,
-  "sitemaps": null,
-  "referring": null
+  "verdict": "PASS",
+  "coverage": "Submitted and indexed",
+  "indexing": "INDEXING_ALLOWED",
+  "fetch": "SUCCESSFUL",
+  "robots": "ALLOWED",
+  "lastCrawl": "2026-11-11T13:58:30Z",
+  "googleCanonical": "https://3die.fr/websites.html",
+  "userCanonical": "https://3die.fr/websites.html",
+  "sitemaps": [
+   "https://3die.fr/sitemap-3die.xml",
+   "https://3die.fr/sitemap.xml"
+  ],
+  "referring": [
+   "https://iori.me/",
+   "https://3die.fr/sitemap-3die.xml"
+  ]
  }
 ]

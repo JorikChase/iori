@@ -27,6 +27,7 @@ Disallow: /audio/probe/
 Disallow: /audio/projects.html
 Disallow: /automata.html
 Disallow: /burger.html
+Disallow: /cas/
 Disallow: /clip.html
 Disallow: /document-diffusion.html
 Disallow: /fractal-engine/icon/carpet/

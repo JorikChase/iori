@@ -372,6 +372,17 @@
       "hidden": true,
       "priority": 0.1
     },
+    "cas/index.html": {
+      "title": "iori — CAS 2026",
+      "description": "Links to iori's work for CAS 2026: iori.me, the Iris Engine, Flame Strains, the Fractal Engine and 3die.fr, beside the devlog video.",
+      "category": "hub",
+      "domain": "iori.me",
+      "type": "site",
+      "priority": 0.5,
+      "menu": false,
+      "hidden": true,
+      "_note": "CAS 2026 application link page; drop hidden to list it"
+    },
     "civilisation-builder.html": {
       "title": "Civilisation Builder — Reaction-Diffusion",
       "description": "Civilisations growing like reaction-diffusion patterns: an interactive study of emergence.",

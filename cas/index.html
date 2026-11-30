@@ -77,8 +77,6 @@
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
            padding: 28px 28px 22px; border-bottom: var(--rule) solid var(--ink); }
   .mark { font-family: var(--display); font-size: clamp(56px, 8vw, 120px); line-height: .8; letter-spacing: -.02em; }
-  .tag { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; text-align: right; line-height: 1.5; }
-  .tag b { display: inline-block; padding: 2px 6px; background: var(--ink); color: var(--paper); font-weight: 400; }
 
   ol { list-style: none; flex: 1; display: flex; flex-direction: column; }
   li { flex: 1; display: flex; border-bottom: var(--rule) solid var(--ink); min-height: 64px; }
@@ -102,28 +100,16 @@
   .row:focus-visible { outline: var(--rule) solid var(--ink); outline-offset: calc(var(--rule) * -2); }
 
   /* video side */
-  .vhead { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px;
-           border-bottom: var(--rule) solid var(--ink); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
-  .dot { display: inline-block; width: 10px; height: 10px; background: var(--c-iori); margin-right: 10px; vertical-align: -1px;
-         animation: blink 1.6s steps(1) infinite; }
-  @keyframes blink { 50% { background: var(--c-3die); } }
   .stage { flex: 1; display: grid; place-items: center; padding: 28px; min-height: 0; isolation: isolate;
            background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
            background-size: 28px 28px; background-position: -1px -1px; background-color: var(--paper); }
-  .frame { position: relative; width: 100%; max-width: calc((100dvh - 160px) * 16 / 9); aspect-ratio: 16 / 9;
+  .frame { position: relative; width: 100%; max-width: calc((100dvh - 230px) * 16 / 9); aspect-ratio: 16 / 9;
            border: var(--rule) solid var(--ink); background: var(--ink); transition: transform .25s; }
   .frame::after { content: ""; position: absolute; left: 12px; top: 12px; right: -15px; bottom: -15px; z-index: -1;
                   background: var(--c-iori); transition: background .3s, left .25s, top .25s; }   /* offset block, not a shadow */
   .frame:hover::after { background: var(--c-iris); left: 18px; top: 18px; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); text-align: center;
-                 background: repeating-linear-gradient(-45deg, var(--ink) 0 18px, #1c1c1c 18px 36px); }
-  .placeholder span { font-family: var(--display); font-size: clamp(28px, 4vw, 56px); }
-  .placeholder small { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; opacity: .7; }
-  .vfoot { padding: 14px 28px; border-top: var(--rule) solid var(--ink); font-size: 12px; letter-spacing: .08em;
-           display: flex; justify-content: space-between; gap: 12px; text-transform: uppercase; }
-  .vfoot a { border-bottom: 2px solid var(--c-flame); }
-  .vfoot a:hover { background: var(--c-flame); }
+  .desc { padding: 22px 28px 26px; border-top: var(--rule) solid var(--ink); font-size: 15px; line-height: 1.55; }
 
   /* mobile tabs: one slide for the links, one for the video */
   .tabs { display: none; }
@@ -135,7 +121,7 @@
     .links { border-right: 0; }
     header { padding: 20px 16px 16px; }
     .row { grid-template-columns: 48px 1fr auto; padding-right: 16px; }
-    .vhead, .vfoot { padding: 12px 16px; }
+    .desc { padding: 16px; font-size: 14px; }
     .stage { padding: 16px; }
     .frame { max-width: 100%; }
     .frame::after { right: -9px; bottom: -9px; left: 8px; top: 8px; }
@@ -155,25 +141,22 @@
   <section class="pane links" id="links" aria-label="Links">
     <header>
       <h1 class="mark">iori</h1>
-      <p class="tag"><b>CAS</b><br>2026</p>
     </header>
     <ol>
-      <li><a class="row" style="--c: var(--c-iori)" href="https://iori.me/"><span class="num">01</span><span class="name">iori.me<span class="url">iori.me</span></span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-iris)" href="https://iori.me/iris-engine/"><span class="num">02</span><span class="name">Iris Engine<span class="url">iori.me/iris-engine</span></span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-flame)" href="https://iori.me/flame-strains.html"><span class="num">03</span><span class="name">Flame Strains<span class="url">iori.me/flame-strains</span></span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-fractal)" href="https://iori.me/fractal-engine/"><span class="num">04</span><span class="name">Fractal Engine<span class="url">iori.me/fractal-engine</span></span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-3die)" href="https://3die.fr/"><span class="num">05</span><span class="name">3die.fr<span class="url">3die.fr</span></span><span class="arrow">↗</span></a></li>
+      <li><a class="row" style="--c: var(--c-iori)" href="https://iori.me/"><span class="num"></span><span class="name">iori.me</span><span class="arrow">↗</span></a></li>
+      <li><a class="row" style="--c: var(--c-iris)" href="https://iori.me/iris-engine/"><span class="num"></span><span class="name">Iris Engine</span><span class="arrow">↗</span></a></li>
+      <li><a class="row" style="--c: var(--c-flame)" href="https://iori.me/flame-strains.html"><span class="num"></span><span class="name">Flame Strains</span><span class="arrow">↗</span></a></li>
+      <li><a class="row" style="--c: var(--c-fractal)" href="https://iori.me/fractal-engine/"><span class="num"></span><span class="name">Fractal Engine</span><span class="arrow">↗</span></a></li>
+      <li><a class="row" style="--c: var(--c-3die)" href="https://3die.fr/"><span class="num"></span><span class="name">3die.fr</span><span class="arrow">↗</span></a></li>
     </ol>
   </section>
   <section class="pane video" id="video" aria-label="Video">
-    <div class="vhead"><span><i class="dot"></i>devlog 01</span><span>video</span></div>
     <div class="stage">
       <!-- the YouTube video id goes in data-youtube (the part after watch?v= or youtu.be/) -->
       <div class="frame" id="frame" data-youtube="cfYZeHyg-UE">
-        <div class="placeholder"><div><span>devlog</span><small>video coming</small></div></div>
       </div>
     </div>
-    <div class="vfoot"><span>iori.me/cas</span><a id="yt" href="https://www.youtube.com/" hidden>open on youtube ↗</a></div>
+    <p class="desc">i find beauty and art looking at eyes and after painting them oh so many times, i want to be able to paint each strand, i hope to make a live painting of ones' soul engine, so i can start real individual portraiture.</p>
   </section>
 </main>
 <nav class="tabs" role="tablist" aria-label="Slides">
@@ -187,7 +170,6 @@
     frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&playsinline=1"'
       + ' title="devlog" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
       + ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-    const yt = document.getElementById('yt'); yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); yt.hidden = false;
   }
   // mobile slides: tabs scroll, scrolling updates the tabs
   const panes = document.getElementById('panes'), tabs = [...document.querySelectorAll('.tabs button')];

@@ -55,129 +55,269 @@
     </script>
     <!-- SEO:END -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- iori.me/cas: the works as rolling glass marbles on an isometric table, seen through a fisheye; the pointer is a gravity well
+     whose mirror hole sends them back. Rendering: lens.js (refraction, dispersion, depth of field). Prototypes A-J: cas/proto, not deployed. -->
 <style>
   @font-face { font-family: "Milksea"; src: url(/assets/Milksea.ttf) format("truetype"); font-display: swap; }
-  :root {
-    --paper: #f1efe8; --ink: #0b0b0b; --grid: #0b0b0b2e; --rule: 3px;
-    --c-iori: #ff2fb4; --c-iris: #00c2a8; --c-flame: #ff7a1a; --c-fractal: #6c4dff; --c-3die: #fffb00;
-    --display: "Milksea", "Arial Black", system-ui, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  }
+  :root { --paper: #f1efe8; --ink: #0b0b0b; --hair: #0b0b0b40; --display: "Milksea", "Arial Black", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--paper); color: var(--ink); }
-  body { font-family: var(--mono); -webkit-font-smoothing: antialiased; overflow: hidden; }
-  a { color: inherit; text-decoration: none; }
-
-  /* two panes: side by side on desktop, two swipeable slides on mobile */
-  .panes { display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; height: 100vh; height: 100dvh; }
-  .pane { position: relative; min-width: 0; min-height: 0; }
-  .links { display: flex; flex-direction: column; border-right: var(--rule) solid var(--ink); }
-  .video { display: flex; flex-direction: column; }
-
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
-           padding: 28px 28px 22px; border-bottom: var(--rule) solid var(--ink); }
-  .mark { font-family: var(--display); font-size: clamp(56px, 8vw, 120px); line-height: .8; letter-spacing: -.02em; }
-
-  ol { list-style: none; flex: 1; display: flex; flex-direction: column; }
-  li { flex: 1; display: flex; border-bottom: var(--rule) solid var(--ink); min-height: 64px; }
-  li:last-child { border-bottom: 0; }
-  .row { --c: var(--ink); position: relative; flex: 1; display: grid; grid-template-columns: 56px 1fr auto;
-         align-items: center; gap: 14px; padding: 0 28px 0 0; overflow: hidden; isolation: isolate; outline: none; }
-  .row::before { content: ""; position: absolute; inset: 0; background: var(--c); transform: scaleX(0); transform-origin: left;
-                 transition: transform .32s cubic-bezier(.7, 0, .2, 1); z-index: -1; }
-  .num { align-self: stretch; display: grid; place-items: center; font-size: 13px; border-right: var(--rule) solid var(--ink);
-         background: var(--c); color: var(--ink); transition: background .2s, color .2s; }
-  .name { font-family: var(--display); font-size: clamp(26px, 3.2vw, 46px); line-height: 1; white-space: nowrap;
-          overflow: hidden; text-overflow: ellipsis; transition: transform .32s cubic-bezier(.7, 0, .2, 1); }
-  .url { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; margin-top: 6px; opacity: .6; }
-  .arrow { font-size: 30px; line-height: 1; transition: transform .32s cubic-bezier(.7, 0, .2, 1); }
-  .row:hover::before, .row:focus-visible::before { transform: scaleX(1); }
-  .row:hover .num, .row:focus-visible .num { background: var(--ink); color: var(--c); }
-  .row:hover .name, .row:focus-visible .name { transform: translateX(10px); }
-  .row:hover .arrow, .row:focus-visible .arrow { transform: translate(6px, -6px); }
-  .row:active::before { background: var(--ink); }
-  .row:active { color: var(--paper); }
-  .row:focus-visible { outline: var(--rule) solid var(--ink); outline-offset: calc(var(--rule) * -2); }
-
-  /* video side */
-  .stage { flex: 1; display: grid; place-items: center; padding: 28px; min-height: 0; isolation: isolate;
-           background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-           background-size: 28px 28px; background-position: -1px -1px; background-color: var(--paper); }
-  .frame { position: relative; width: 100%; max-width: calc((100dvh - 230px) * 16 / 9); aspect-ratio: 16 / 9;
-           border: var(--rule) solid var(--ink); background: var(--ink); transition: transform .25s; }
-  .frame::after { content: ""; position: absolute; left: 12px; top: 12px; right: -15px; bottom: -15px; z-index: -1;
-                  background: var(--c-iori); transition: background .3s, left .25s, top .25s; }   /* offset block, not a shadow */
-  .frame:hover::after { background: var(--c-iris); left: 18px; top: 18px; }
-  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .desc { padding: 22px 28px 26px; border-top: var(--rule) solid var(--ink); font-size: 15px; line-height: 1.55; }
-
-  /* mobile tabs: one slide for the links, one for the video */
-  .tabs { display: none; }
-  @media (max-width: 860px) {
-    .panes { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-             height: calc(100dvh - 56px); }
-    .panes::-webkit-scrollbar { display: none; }
-    .pane { flex: 0 0 100%; scroll-snap-align: start; height: 100%; }
-    .links { border-right: 0; }
-    header { padding: 20px 16px 16px; }
-    .row { grid-template-columns: 48px 1fr auto; padding-right: 16px; }
-    .desc { padding: 16px; font-size: 14px; }
-    .stage { padding: 16px; }
-    .frame { max-width: 100%; }
-    .frame::after { right: -9px; bottom: -9px; left: 8px; top: 8px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; height: 56px; border-top: var(--rule) solid var(--ink); }
-    .tabs button { font: inherit; font-size: 13px; text-transform: uppercase; letter-spacing: .14em; background: var(--paper);
-                   color: var(--ink); border: 0; cursor: pointer; transition: background .2s; }
-    .tabs button + button { border-left: var(--rule) solid var(--ink); }
-    .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
-    .tabs button[aria-selected="true"]:first-child { background: var(--c-iori); color: var(--ink); }
-    .tabs button[aria-selected="true"]:last-child { background: var(--c-3die); color: var(--ink); }
-  }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  html, body { height: 100%; background: var(--paper); color: var(--ink); font-family: var(--mono); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  a, button { color: inherit; text-decoration: none; font: inherit; }
+  .mark { position: absolute; left: 28px; top: 22px; font-family: var(--display); font-size: clamp(48px, 6vw, 92px); line-height: .8; z-index: 2; pointer-events: none; }
+  .desc { position: absolute; left: 28px; right: 28px; bottom: 22px; max-width: 760px; font-size: 14px; line-height: 1.6; z-index: 2; background: var(--paper); }
+  .box { position: absolute; inset: 0; touch-action: none; }
+  svg.web { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  svg.web polyline, svg.web path { fill: none; stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  svg.web .edge { stroke: var(--ink); stroke-opacity: .55; }
+  svg.web .hole { stroke: var(--ink); stroke-opacity: .8; }
+  .m { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%; border: 0; background: none; padding: 0; cursor: pointer; outline: none; }
+  .m > [data-tex] { position: absolute; inset: 0; border-radius: 50%; }
+  .m .lab { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px); font-size: 12px; letter-spacing: .06em; white-space: nowrap; pointer-events: none; transition: opacity .2s; }
+  .m:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
+  body.pull .m .lab { opacity: 0 !important; }
+  .tag { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; font-size: 12px; letter-spacing: .06em; padding: 3px 7px 4px; background: var(--ink); color: var(--paper);
+         white-space: nowrap; transform: translate(14px, 14px); opacity: 0; transition: opacity .15s; }
+  .tag.on { opacity: 1; }
+  canvas#lens { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+  .player { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #0b0b0be8; padding: 4vw; }
+  .player[hidden] { display: none; }
+  .player .fr { width: min(100%, calc((100dvh - 8vw) * 16 / 9)); aspect-ratio: 16 / 9; background: #000; }
+  .player iframe { width: 100%; height: 100%; border: 0; }
+  .player .x { position: absolute; top: 0; right: 0; width: 64px; height: 64px; font-size: 28px; color: var(--paper); background: none; border: 0; cursor: pointer; }
+  .tune { position: fixed; right: 12px; top: 12px; z-index: 30; background: var(--paper); border: 1px solid var(--ink); padding: 10px 12px; font-size: 11px; display: grid; gap: 6px; }
+  .tune label { display: grid; grid-template-columns: 90px 140px 46px; align-items: center; gap: 8px; }
+  @media (max-width: 760px) { .mark { left: 16px; top: 16px; } .desc { left: 16px; right: 16px; bottom: 16px; font-size: 13px; } }
 </style>
 </head>
 <body>
-<main class="panes" id="panes">
-  <section class="pane links" id="links" aria-label="Links">
-    <header>
-      <h1 class="mark">iori</h1>
-    </header>
-    <ol>
-      <li><a class="row" style="--c: var(--c-iori)" href="https://iori.me/"><span class="num"></span><span class="name">iori.me</span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-iris)" href="https://iori.me/iris-engine/"><span class="num"></span><span class="name">Iris Engine</span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-flame)" href="https://iori.me/flame-strains.html"><span class="num"></span><span class="name">Flame Strains</span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-fractal)" href="https://iori.me/fractal-engine/"><span class="num"></span><span class="name">Fractal Engine</span><span class="arrow">↗</span></a></li>
-      <li><a class="row" style="--c: var(--c-3die)" href="https://3die.fr/"><span class="num"></span><span class="name">3die.fr</span><span class="arrow">↗</span></a></li>
-    </ol>
-  </section>
-  <section class="pane video" id="video" aria-label="Video">
-    <div class="stage">
-      <!-- the YouTube video id goes in data-youtube (the part after watch?v= or youtu.be/) -->
-      <div class="frame" id="frame" data-youtube="cfYZeHyg-UE">
-      </div>
-    </div>
-    <p class="desc">i find beauty and art looking at eyes and after painting them oh so many times, i want to be able to paint each strand, i hope to make a live painting of ones' soul engine, so i can start real individual portraiture.</p>
-  </section>
-</main>
-<nav class="tabs" role="tablist" aria-label="Slides">
-  <button role="tab" aria-selected="true" data-go="links">Links</button>
-  <button role="tab" aria-selected="false" data-go="video">Video</button>
-</nav>
+<h1 class="mark">iori</h1>
+<div class="box" id="box">
+  <svg class="web" id="web" aria-hidden="true"></svg>
+  <button class="m" id="play" data-r="1.00" aria-label="Play the devlog OI-D3VL0G-01" title="OI-D3VL0G-01"><span data-tex="sphere/devlog.jpg"></span><span class="lab">▶ OI-D3VL0G-01</span></button>
+  <a class="m" data-r="0.62" href="https://iori.me/iris-engine/" title="Iris Engine"><span data-tex="sphere/iris.jpg" data-key="white"></span><span class="lab">iris engine</span></a>
+  <a class="m" data-r="0.56" href="https://iori.me/flame-strains.html" title="Flame Strains"><span data-tex="sphere/flame.jpg" data-key="black"></span><span class="lab">flame strains</span></a>
+  <a class="m" data-r="0.56" href="https://iori.me/fractal-engine/" title="Fractal Engine"><span data-tex="sphere/fractal.jpg"></span><span class="lab">fractal engine</span></a>
+  <a class="m" data-r="0.50" href="https://iori.me/" title="iori.me"><span data-tex="sphere/home.jpg" data-key="black"></span><span class="lab">iori.me</span></a>
+  <a class="m" data-r="0.50" href="https://3die.fr/" title="3die.fr"><span data-tex="sphere/3die.jpg"></span><span class="lab">3die.fr</span></a>
+</div>
+<p class="desc" id="desc">i find beauty and art looking at eyes and after painting them oh so many times, i want to be able to paint each strand, i hope to make a live painting of ones' soul engine, so i can start real individual portraiture.</p>
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Devlog"><div class="fr" id="fr"></div><button class="x" id="px" aria-label="Close">×</button></div>
+<div class="tag" id="tag"></div>
+<canvas id="lens"></canvas>
+<script src="lens.js"></script>
 <script>
-  // video: a youtube-nocookie embed once an id is set
-  const frame = document.getElementById('frame'), id = frame.dataset.youtube.trim();
-  if (id) {
-    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&playsinline=1"'
-      + ' title="devlog" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
-      + ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+/* Version J = I with two portals: the in-hole is the well under the pointer; the out-hole is its mirror through the table's
+   centre and inverted, a mound instead of a dip. A ball sinks into the in-hole, travels unseen under the plane (inverted), rises
+   out of the mirror hole and rolls off its slope back into play. The grid shows both.
+   Version I: the hole is an invisible gravitational well under the pointer (it stays where the pointer last was): the
+   ground sags as a softened 1/r potential, h = -A / sqrt(1 + d^2/s^2), drawn only by the grid bending into it, and it pulls
+   every ball, always. A ball that reaches the throat drops into a real tunnel: the ground in front of the hole hides what is
+   below its near rim, so the ball sinks out of sight (inverting below the plane), stays on the other side a while, then
+   comes back up the tunnel and is thrown out, to be pulled in again. No tuning panel.
+   Version H = G with the hole as a torus lying in the ground plane, its opening exactly one ball wide (major radius = ball
+   radius + tube radius), resized to the closest ball with exponential smoothing. The ball rolls to the middle of the ring, waits,
+   then falls through: it rides the tube's surface (poloidal angle phi from pi to 3pi/2) down to the underside of the plane,
+   inverting as it goes below; it waits there, then comes back up exactly around the outer side of the tube (3pi/2 -> 2pi),
+   turns normal again and rolls off outward. The plane stays flat.
+   Version G = F seen through a camera with a wide pupil (lens.js opt.dof): every marble floats at its own height above the
+   table (lift, staggered), the ones near the pointer rise toward the viewer like fingers brought to the eye (rise), and the
+   focus follows the marble under the pointer (follow). Out-of-focus marbles at different heights bridge toward each other
+   before they touch: the shadow blister effect, computed with occlusion over the pupil, not faked with a blur.
+   Version F = E with the hole as an exponential bowl: the table surface dips as h = -depth * exp(-d / width) around the pointer
+   (a toboggan funnel, drawn by the grid), and the marbles slide down its slope (a = -grav * grad h). The marble under the
+   pointer reaches the bottom and falls through the ground: below the table its work shows inverted, its clear glass stays
+   clear; once it is through, the bowl closes flat. Version E: marbles roll on a table seen in isometric view; the whole layout is then seen through an exponential fisheye
+   centred on the pointer (near: larger and spread out; far: compressed and crowding together). Each marble is linked to its
+   two nearest neighbours; the links, the table edge and its grid are sampled on the table and drawn through the same lens,
+   so they curve. The marble under the pointer falls into the hole (a funnel well) and sinks below the table; the filled
+   hole stops pulling, so the others coast over it and out the other side, and when the hole moves it rises and rolls on with its momentum. Physics on the table at 240 Hz. */
+const P = { ap: 7, exp: 0.011, lift: 150, rise: 0, follow: 0, gap: 24, sig: 0.45, wellA: 2.4, wellS: 1.6, hill: 0.8, grav: 1500, size: 6, fallG: 2600, under: 1.6, kick: 640, rollRes: 240, roll: 0.15, idleRoll: 0.35, bounce: 0.45, wallBounce: 0.4, sink: 0.25, mag: 1.25, reach: 0.55, idleMs: 1800 };
+const box = document.getElementById('box'), desc = document.getElementById('desc'), tag = document.getElementById('tag'), web = document.getElementById('web');
+const M = [...box.querySelectorAll('.m')].map(el => ({ el, tex: el.querySelector('[data-tex]'), k: +el.dataset.r, u: 0, v: 0, vu: 0, vv: 0, r: 0, m: 1, sink: 0,
+  R: new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), sx: 0, sy: 0, ss: 1 }));
+M.forEach(b => { b.tex._roll = new Float32Array(9); });
+const C30 = Math.SQRT1_2, S30 = 0.4082;          // true isometric: a sphere of radius r and a floor circle of radius r share their width
+// the table's axes in the lens's world frame (x right, y up, z to the viewer): isometric
+const EU = [0.7071, -0.4082, 0.5774], EV = [-0.7071, -0.4082, 0.5774], EN = [0, 0.8165, 0.5774];
+let W = 0, H = 0, T = 0, cx = 0, cy = 0, floorY = 0, ptr = null, lastPtr = -1e9, cap = null, fx = 0, fy = 0;
+function size() {
+  W = innerWidth; H = innerHeight; floorY = H - desc.offsetHeight - 36;
+  T = Math.min(W * 0.92 / (2 * C30), (floorY - 40) * 0.95 / (2 * S30));            // square table, its diamond fits the screen
+  cx = W / 2; cy = 40 + (floorY - 40) / 2;
+  const base = Math.min(W, H) * (W < 760 ? 0.22 : 0.19);
+  M.forEach(b => { b.r = base * b.k / 2; b.m = b.r * b.r; });
+  if (!fx) { fx = cx; fy = cy; }
+}
+const iso = (u, v, h = height(u, v)) => { const a = u - T / 2, b = v - T / 2; return [cx + (a - b) * C30, cy + (a + b) * S30 - h * 0.8165]; };
+const unIso = (x, y) => {   // onto the flat table
+  const a = (x - cx) / C30, b = (y - cy) / S30; return [(a + b) / 2 + T / 2, (b - a) / 2 + T / 2]; };
+function lens(x, y) {           // exponential fisheye about the focus: returns [x', y', size scale]
+  const D = P.reach * Math.min(W, H), dx = x - fx, dy = y - fy, d = Math.hypot(dx, dy), q = d / D;
+  if (d < 1e-6) return [x, y, P.mag];
+  const e = Math.exp(-q), dd = D * P.mag * (1 - e), k = dd / d;
+  return [fx + dx * k, fy + dy * k, P.mag * Math.sqrt(e * (1 - e) / q)];
+}
+function seed() { const n = M.length; M.forEach((b, i) => { const a = i / n * Math.PI * 2; b.u = T / 2 + Math.cos(a) * T * 0.22; b.v = T / 2 + Math.sin(a) * T * 0.22; }); M[0].u = M[0].v = T / 2; }
+size(); seed();
+addEventListener('resize', () => { const oT = T; size(); M.forEach(b => { b.u *= T / oT; b.v *= T / oT; }); });
+const setP = e => { ptr = { x: e.clientX, y: e.clientY }; lastPtr = performance.now(); };
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) setP(e); }, { passive: true });
+addEventListener('pointerdown', setP, { passive: true });
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') lastPtr = -1e9; });
+document.addEventListener('mouseleave', () => lastPtr = -1e9);
+function rotate(R, wx, wy, wz, ang) {      // R <- Rot(axis w, ang) * R   (Rodrigues; R column-major, object -> world)
+  const c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+  const A = [t * wx * wx + c, t * wx * wy + s * wz, t * wx * wz - s * wy, t * wx * wy - s * wz, t * wy * wy + c, t * wy * wz + s * wx, t * wx * wz + s * wy, t * wy * wz - s * wx, t * wz * wz + c];
+  const o = R.slice();
+  for (let col = 0; col < 3; col++) for (let row = 0; row < 3; row++) R[col * 3 + row] = A[row] * o[col * 3] + A[3 + row] * o[col * 3 + 1] + A[6 + row] * o[col * 3 + 2];
+}
+function ortho(R) {
+  let ax = R[0], ay = R[1], az = R[2], l = Math.hypot(ax, ay, az); ax /= l; ay /= l; az /= l;
+  let bx = R[3], by = R[4], bz = R[5], d = ax * bx + ay * by + az * bz; bx -= d * ax; by -= d * ay; bz -= d * az; l = Math.hypot(bx, by, bz); bx /= l; by /= l; bz /= l;
+  R.set([ax, ay, az, bx, by, bz, ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx]);
+}
+let hole = null, torA = 1;
+const tor = { rb: 60 };                                   // the throat = the closest ball's width (exponential smoothing)
+const mirror = () => [T - hole[0], T - hole[1]];          // the out-hole: the in-hole mirrored through the table's centre
+function height(u, v) {                                   // a softened 1/r dip at the in-hole, the same mound (inverted) at the out-hole
+  if (!hole) return 0; const s = P.wellS * tor.rb, A = P.wellA * tor.rb, o = mirror();
+  const dA = (u - hole[0]) ** 2 + (v - hole[1]) ** 2, dB = (u - o[0]) ** 2 + (v - o[1]) ** 2;
+  return -A / Math.sqrt(1 + dA / (s * s)) + P.hill * A / Math.sqrt(1 + dB / (s * s));
+}
+const ease = t => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+function step(dt, now) {
+  const active = ptr && now - lastPtr < P.idleMs, fr = Math.exp(-(active ? P.roll : P.idleRoll) * dt);
+  if (active) hole = unIso(ptr.x, ptr.y - P.wellA * tor.rb * 0.8165); else if (!hole) hole = [T * 0.34, T * 0.5];   // the well's bottom, as drawn, is under the pointer   // until the first pointer: off-centre, so the two holes are apart
+  { let nb = null, bd = 1e9; for (const b of M) { if (b.st && b.st !== 'free') continue; const d = Math.hypot(b.u - hole[0], b.v - hole[1]); if (d < bd) { bd = d; nb = b; } }
+    if (nb) tor.rb += (nb.r - tor.rb) * (1 - Math.exp(-P.size * dt)); }
+  const s = P.wellS * tor.rb, A = P.wellA * tor.rb;
+  for (const b of M) {
+    b.st = b.st || 'free'; b.cool = Math.max(0, (b.cool || 0) - dt); b.h = b.h || 0;
+    const pu = b.u, pv = b.v, ph = b.h;
+    if (b.st === 'free') {
+      const du = b.u - hole[0], dv = b.v - hole[1], d2 = du * du + dv * dv, d = Math.sqrt(d2) || 1e-6;
+      const g = P.grav * A / (s * s) / Math.pow(1 + d2 / (s * s), 1.5);    // the slope of the well, always pulling toward the in-hole
+      const o = mirror(), eu = b.u - o[0], ev = b.v - o[1], e2 = eu * eu + ev * ev, gB = P.hill * P.grav * A / (s * s) / Math.pow(1 + e2 / (s * s), 1.5);   // and off the mound
+      b.vu = (b.vu - du * g * dt + eu * gB * dt) * fr; b.vv = (b.vv - dv * g * dt + ev * gB * dt) * fr;
+      const sp = Math.hypot(b.vu, b.vv), dec = P.rollRes * dt * Math.min(1, d / (3 * s));   // rolling resistance fades on the steep part
+      if (sp <= dec) { b.vu = 0; b.vv = 0; } else { b.vu *= (sp - dec) / sp; b.vv *= (sp - dec) / sp; }
+      b.u += b.vu * dt; b.v += b.vv * dt; b.h = height(b.u, b.v);
+      if (!(b.cool > 0) && b !== hov && d < tor.rb * 0.45) { b.st = 'fall'; b.t = 0; b.hu = hole[0]; b.hv = hole[1]; b.h0 = b.h; b.vh = 0; }   // rolls on into the tunnel, keeping its motion (not the ball you point at)
+      if (b.u < b.r) { b.u = b.r; b.vu = Math.abs(b.vu) * P.wallBounce; } if (b.u > T - b.r) { b.u = T - b.r; b.vu = -Math.abs(b.vu) * P.wallBounce; }
+      if (b.v < b.r) { b.v = b.r; b.vv = Math.abs(b.vv) * P.wallBounce; } if (b.v > T - b.r) { b.v = T - b.r; b.vv = -Math.abs(b.vv) * P.wallBounce; }
+    } else {
+      b.t += dt; const deep = b.h0 - 4 * b.r;                                  // the tunnel goes well below the plane
+      const k = 260, c = 2 * Math.sqrt(k) * 0.55;                             // the tunnel's walls: a soft spring toward its axis, lightly damped
+      b.vu += (-k * (b.u - b.hu) - c * b.vu) * dt; b.vv += (-k * (b.v - b.hv) - c * b.vv) * dt; b.u += b.vu * dt; b.v += b.vv * dt;
+      if (b.st === 'fall') { b.vh = (b.vh || 0) - P.fallG * dt; b.h += b.vh * dt;                    // real gravity: it accelerates down
+        if (b.h < deep) { b.st = 'under'; b.t = 0; } }
+      else if (b.st === 'under') { b.h = deep; b.vh = 0;
+        if (b.t > P.under) { const o = mirror(); b.u += o[0] - b.hu; b.v += o[1] - b.hv; b.hu = o[0]; b.hv = o[1]; b.h0 = height(o[0], o[1]); b.h = b.h0 - 4 * b.r;
+          b.vh = Math.sqrt(2 * P.fallG * 4 * b.r) * 1.18; b.st = 'rise'; b.t = 0; } }                  // launched up the out-hole, fast enough to overshoot
+      else if (b.st === 'rise') { b.vh -= P.fallG * dt; b.h += b.vh * dt;
+        if (b.h >= b.h0) {                                                     // out over the rim: the slingshot, across the line between the holes
+          const ax = b.hu - hole[0], av = b.hv - hole[1], L = Math.hypot(ax, av) || 1, side = Math.random() < 0.5 ? -1 : 1;
+          const tu = -av / L * side, tv = ax / L * side, ou = ax / L, ov = av / L;
+          b.vu = (tu * 0.85 + ou * 0.5) * P.kick; b.vv = (tv * 0.85 + ov * 0.5) * P.kick; b.u += b.vu * 0.02; b.v += b.vv * 0.02;
+          b.st = 'free'; b.cool = 1.4; } }
+    }
+    b.inv = Math.min(1, Math.max(0, (height(b.u, b.v) - b.h) / (b.r * 1.2)));   // below the ground: inverted
+    const vu = (b.u - pu) / dt, vv = (b.v - pv) / dt, vh = (b.h - ph) / dt;
+    const vx = vu * EU[0] + vv * EV[0] + vh * EN[0], vy = vu * EU[1] + vv * EV[1] + vh * EN[1], vz = vu * EU[2] + vv * EV[2] + vh * EN[2], sp = Math.hypot(vx, vy, vz);
+    const n = b.st === 'free' ? EN : EU;
+    if (sp > 1e-3 && sp < 1e5) { const wx = n[1] * vz - n[2] * vy, wy = n[2] * vx - n[0] * vz, wz = n[0] * vy - n[1] * vx, wl = Math.hypot(wx, wy, wz); if (wl > 1e-6) rotate(b.R, wx / wl, wy / wl, wz / wl, sp * dt / b.r); }
   }
-  // mobile slides: tabs scroll, scrolling updates the tabs
-  const panes = document.getElementById('panes'), tabs = [...document.querySelectorAll('.tabs button')];
-  tabs.forEach(b => b.addEventListener('click', () => panes.scrollTo({ left: document.getElementById(b.dataset.go).offsetLeft, behavior: 'smooth' })));
-  panes.addEventListener('scroll', () => {
-    const i = Math.round(panes.scrollLeft / Math.max(1, panes.clientWidth));
-    tabs.forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
-  }, { passive: true });
+  for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
+    const a = M[i], c = M[j]; if (a.st !== 'free' || c.st !== 'free') continue;
+    const du = c.u - a.u, dv = c.v - a.v, d = Math.hypot(du, dv) || 1e-6, o = a.r + c.r - d; if (o <= 0) continue;
+    const nu = du / d, nv = dv / d, ia = 1 / a.m, ic = 1 / c.m, im = ia + ic;
+    a.u -= nu * o * ia / im; a.v -= nv * o * ia / im; c.u += nu * o * ic / im; c.v += nv * o * ic / im;
+    const vn = (c.vu - a.vu) * nu + (c.vv - a.vv) * nv; if (vn > 0) continue;
+    const J = -(1 + P.bounce) * vn / im; a.vu -= J * nu * ia; a.vv -= J * nv * ia; c.vu += J * nu * ic; c.vv += J * nv * ic;
+  }
+}
+const ptrV = { u: 1, v: 0 }; let lastHole = null;     // the pointer's last direction on the table: the ball falls the way you were moving
+function path(pts) { return pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '); }
+function lensLine(u0, v0, u1, v1, n) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, [x, y] = iso(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t); out.push(lens(x, y)); } return out; }
+let acc = 0, prev = performance.now(), nO = 0; const SUB = 1 / 240;
+let tau = 1, simT = 0, hov = null;          // time's speed: slows as the pointer nears a sphere's centre (where its surface faces you) and stops on it
+function tick(now) {
+  const real = Math.min(0.05, (now - prev) / 1000); prev = now;
+  { let tgt = 1; hov = null; if (ptr && lastPtr > -1e8) for (const b of M) { if (b.st && b.st !== 'free') continue; const R = b.r * b.ss, d = Math.hypot(ptr.x - b.sx, ptr.y - b.sy); if (d < R) hov = b;   // held while the pointer is over the page, moving or still
+      if (d < R) tgt = Math.min(tgt, d < R * 0.15 ? 0 : Math.pow((d - R * 0.15) / (R * 0.85), 1.2)); }   // the innermost 15%: time stands still
+    tau += (tgt - tau) * Math.min(1, real * 8); if (tau < 0.002) tau = 0; }
+  acc += real * tau; simT += real * tau;
+  const active = ptr && now - lastPtr < P.idleMs;
+  const onPage = ptr && lastPtr > -1e8, tx = onPage ? ptr.x : cx, ty = onPage ? ptr.y : cy, e = onPage ? 1 : 0.04;   // the focus stays on the pointer while it is over the page
+  fx += (tx - fx) * e; fy += (ty - fy) * e;
+  if (hole && lastHole) { const du = hole[0] - lastHole[0], dv = hole[1] - lastHole[1]; if (Math.hypot(du, dv) > 2) { ptrV.u = du; ptrV.v = dv; } } lastHole = hole && hole.slice();
+  cap = null;
+  if (!cap && active) { let bd = 1e9; for (const b of M) { const d = Math.hypot(ptr.x - b.sx, ptr.y - b.sy); if (d < b.r * b.ss && d < bd) { bd = d; cap = b; } } }
+  while (acc >= SUB) { step(SUB, now); acc -= SUB; }
+  if (++nO % 30 === 0) M.forEach(b => ortho(b.R));
+  const front = M.filter(b => !b.st || b.st === 'free').reduce((f, b) => (!f || b.u + b.v > f.u + f.v ? b : f), null);   // nearest the camera
+  for (const b of M) {
+    const [x0, y0] = iso(b.u, b.v, b.h || 0), [x, y, s] = lens(x0, y0), ss = s, d = 2 * b.r * ss;
+    b.sx = x; b.sy = y; b.ss = ss;
+    b.el.style.setProperty('--d', d.toFixed(1) + 'px'); b.el.style.transform = `translate(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px)`;
+    b.el.style.zIndex = (b.h || 0) < 0 ? 0 : Math.round(y);
+    const dp = ptr && active ? Math.hypot(ptr.x - x, ptr.y - y) : 1e9, stag = 0.25 + 0.75 * ((M.indexOf(b) * 0.618) % 1);
+    // heights (proved in proof/blister_proof.jpg): the blister needs neighbours at different heights on the same side of the focus,
+    // with blurs wider than the gaps. The focus stays on the table; the marble you point at settles onto it (sharp) and its
+    // neighbours float above at staggered heights, rising a little more near the pointer, so they bridge.
+    actAmt += ((active ? 1 : 0) - actAmt) * 0.004;      // floating fades in while pointing and settles back when you stop
+    b.zT = b.st && b.st !== 'free' ? 0 : 1 * (P.lift * stag + P.rise * Math.exp(-(dp * dp) / (260 * 260)));
+    b.z = (b.z ?? b.zT) + (b.zT - (b.z ?? b.zT)) * 0.12; b.tex._z = b.z;
+    if (b.st && b.st !== 'free') { const [rx, ry] = iso(b.hu, b.hv, b.h0), [lx, ly, ls] = lens(rx, ry); b.tex._clip = [lx, ly, tor.rb * ls * 1.05, tor.rb * ls * 1.05 * 0.5773]; }
+    else b.tex._clip = null;
+    // vibrance: the sphere closest to the camera (frontmost on the table) a little richer; now and then a very slow, subtle pulse
+    if (b.pulseAt === undefined) b.pulseAt = simT + 4 + Math.random() * 14;
+    if (simT > b.pulseAt + 5) b.pulseAt = simT + 7 + Math.random() * 11;
+    const pk = simT > b.pulseAt ? Math.sin(Math.PI * (simT - b.pulseAt) / 5) ** 2 : 0;
+    b.tex._vib = (b === front ? 0.32 : 0) + 0.14 * pk;
+    b.el.querySelector('.lab').style.visibility = b.st && b.st !== 'free' ? 'hidden' : '';   // no name without its ball (in the tunnel)
+    b.tex._roll.set(b.R); b.tex._inv = b.inv || 0; b.tex.dataset.z = (y / 10000 - ((b.h || 0) < 0 ? 10 : 0)).toFixed(4);     // far first, sunk under everything
+  }
+  // hairlines: the table edge and grid, the neighbour links and the hole, all through the lens
+  let svg = '';
+  const G = 22; for (let i = 0; i <= G; i++) { const t = T * i / G; svg += `<polyline points="${path(lensLine(t, 0, t, T, 64))}"/><polyline points="${path(lensLine(0, t, T, t, 64))}"/>`; }
+  const seen = new Set();
+  for (const a of M) {
+    const near = M.filter(c => c !== a).sort((p, q) => Math.hypot(p.u - a.u, p.v - a.v) - Math.hypot(q.u - a.u, q.v - a.v)).slice(0, 2);
+    for (const c of near) {
+      const key = [M.indexOf(a), M.indexOf(c)].sort().join(); if (seen.has(key)) continue; seen.add(key);
+      const pts = lensLine(a.u, a.v, c.u, c.v, 28).filter(p => Math.hypot(p[0] - a.sx, p[1] - a.sy) > a.r * a.ss + 4 && Math.hypot(p[0] - c.sx, p[1] - c.sy) > c.r * c.ss + 4);
+      if (pts.length > 1) svg += `<polyline class="edge" points="${path(pts)}"/>`;
+    }
+  }
+  web.setAttribute('viewBox', `0 0 ${W} ${H}`); web.innerHTML = svg;
+  document.body.classList.toggle('pull', !!active);
+  if (!active) {                 // resting names: big enough and not touching a bigger marble's name
+    const shown = [];
+    for (const b of [...M].sort((p, q) => q.r * q.ss - p.r * p.ss)) {
+      const l = b.el.querySelector('.lab'), w = (b.lw ||= l.offsetWidth) + 8, x0 = b.sx - w / 2, y0 = b.sy + b.r * b.ss + 4;
+      const ok = b.ss > 0.55 && !shown.some(o => x0 < o.x1 && x0 + w > o.x0 && y0 < o.y1 && y0 + 18 > o.y0);
+      l.style.opacity = ok ? 1 : 0; if (ok) shown.push({ x0, x1: x0 + w, y0, y1: y0 + 18 });
+    }
+  }
+  tag.classList.toggle('on', !!cap);
+  if (cap) { tag.textContent = cap.el.querySelector('.lab').textContent; tag.style.left = ptr.x + 'px'; tag.style.top = ptr.y + 'px'; }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+window.__M = { get tau() { return tau; }, M, P, get ptr() { return ptr; }, get cap() { return cap; } };
+const player = document.getElementById('player'), fr = document.getElementById('fr');
+document.getElementById('play').onclick = () => {
+  fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/cfYZeHyg-UE?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="devlog" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
+  player.hidden = false; document.getElementById('px').focus();
+};
+const shut = () => { player.hidden = true; fr.innerHTML = ''; };
+document.getElementById('px').onclick = shut; player.addEventListener('click', e => { if (e.target === player) shut(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !player.hidden) shut(); });
+let foc = 0, actAmt = 0;
+const DOF = { local: true, get gap() { return P.gap; }, get sig() { return P.sig; }, get ap() { return P.ap; }, get exp() { return P.exp; },
+  focus() { const t = cap ? cap.z ?? 0 : 0; foc += (t * P.follow - foc) * 0.1; return foc; } };
+Lens.mount(document.querySelectorAll('[data-tex]'), { dof: DOF, clock: () => simT });
 </script>
 </body>
 </html>

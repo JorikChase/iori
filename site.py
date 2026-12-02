@@ -134,11 +134,20 @@ def load_registry():
         return json.load(fh)["pages"]
 
 
+def load_map():
+    """The landing map's territories (the registry's top-level "map" block)."""
+    with open(REGISTRY_FILE, encoding="utf-8") as fh:
+        return json.load(fh).get("map") or {}
+
+
 def save_registry(pages):
     data = {
         "$schema_note": "Registry for site.py — every public HTML page gets an entry. New pages are auto-added with TODO flags by `python3 site.py scan`. domain = canonical home; hidden = excluded from sitemap/hubs + noindex.",
-        "pages": dict(sorted(pages.items())),
     }
+    site_map = load_map()
+    if site_map:
+        data["map"] = site_map
+    data["pages"] = dict(sorted(pages.items()))
     with open(REGISTRY_FILE, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
@@ -505,25 +514,41 @@ def cmd_nav():
         print(f"[nav] {NAV_HOST} missing — skipped")
         return True
 
-    groups = {}
-    for slug, meta in sorted(pages.items()):
-        if meta.get("hidden") or slug == NAV_HOST:
-            continue
-        groups.setdefault(meta.get("category", "other"), []).append((slug, meta))
-    for members in groups.values():
-        members.sort(key=lambda sm: (sm[1].get("order", 0), sm[0]))
+    # the same territories, in the same order, as the map drawn above it
+    tree, _ = build_map(pages)
+    if not tree:
+        print("[nav] no map in pages.meta.json — skipped")
+        return False
 
-    lines = [NAV_BEGIN]
-    for cat in sorted(groups):
-        lines.append(f"            <h2>{xml_escape(cat)}</h2>")
-        lines.append("            <ul>")
-        for slug, meta in groups[cat]:
-            title = xml_escape(meta.get("title") or slug)
-            # same-domain pages link relatively; the other domain's pages get their
-            # canonical URL directly instead of bouncing through a cross-domain 301
-            href = page_path(slug) if meta["domain"] == "iori.me" else page_url(meta["domain"], slug)
-            lines.append(f'                <li><a href="{href}">{title}</a></li>')
-        lines.append("            </ul>")
+    def item(slug):
+        meta = pages[slug]
+        title = xml_escape(meta.get("title") or slug)
+        # same-domain pages link relatively; the other domain's pages get their
+        # canonical URL directly instead of bouncing through a cross-domain 301
+        href = page_path(slug) if meta["domain"] == "iori.me" else page_url(meta["domain"], slug)
+        return f'                <li><a href="{href}">{title}</a></li>'
+
+    def flat(nodes):
+        for n in nodes:
+            yield n["slug"]
+            yield from flat(n.get("children", []))
+
+    lines, groups = [NAV_BEGIN], {}
+    for t in tree["territories"]:
+        lines.append(f"            <h2>{xml_escape(t['label'].lower())}</h2>")
+        top = ([t["head"]] if t["head"] else []) + list(flat(t["pages"]))
+        if top:
+            lines.append("            <ul>")
+            lines += [item(s) for s in top]
+            lines.append("            </ul>")
+        groups[t["key"]] = top
+        for g in t["groups"]:
+            members = list(flat(g["children"]))
+            lines.append(f"            <h3>{xml_escape(g['label'].lower())}</h3>")
+            lines.append("            <ul>")
+            lines += [item(s) for s in members]
+            lines.append("            </ul>")
+            groups[g["key"]] = members
     lines.append("            " + NAV_END)
     block = "\n".join(lines)
 
@@ -544,7 +569,7 @@ def cmd_nav():
 
     open(path, "w", encoding="utf-8").write(html)
     total = sum(len(v) for v in groups.values())
-    print(f"[nav] wrote {total} links in {len(groups)} categories -> {NAV_HOST}")
+    print(f"[nav] wrote {total} links in {len(groups)} territories and groups -> {NAV_HOST}")
     return True
 
 
@@ -769,6 +794,11 @@ def cmd_sitemap():
     return True
 
 
+# folders that are deployed but are working material, not pages. papers/study
+# (research briefs) used to sit under the hidden papers/ folder's disallow.
+ROBOTS_DISALLOW = ["papers/study/"]
+
+
 def cmd_robots():
     pages = load_registry()
     hidden = sorted(s for s, m in pages.items() if m.get("hidden"))
@@ -778,6 +808,7 @@ def cmd_robots():
             "Allow: /",
             "Disallow: /api/",
         ]
+        lines += [f"Disallow: /{d}" for d in ROBOTS_DISALLOW]
         for slug in hidden:
             lines.append(f"Disallow: /{page_path(slug)}")   # folder apps disallow the folder, not index.html
         lines += [
@@ -789,6 +820,156 @@ def cmd_robots():
             fh.write("\n".join(lines) + "\n")
         print(f"[robots] {out}")
     return True
+
+
+MAP_VIEWS_FILE = os.path.join(ROOT, "tools/seo-audit/out/google_report.json")
+
+
+def map_views(pages):
+    """Page views per slug from the last Google report, both domains summed (pages
+    have moved between them). Absent report = no ordering by visits."""
+    try:
+        with open(MAP_VIEWS_FILE, encoding="utf-8") as fh:
+            ga4 = json.load(fh).get("ga4", {})
+    except (OSError, ValueError):
+        return {}
+    views = {}
+    for host, rep in ga4.items():
+        rows = (rep or {}).get("pages", {}).get("rows", []) if isinstance(rep, dict) else []
+        for r in rows:
+            path = r["dimensionValues"][0]["value"].split("?")[0].lstrip("/")
+            if not path:
+                slug = NAV_HOST if host == "iori.me" else "index.html"
+            elif path.endswith("/"):
+                slug = path + "index.html"
+            else:
+                slug = path
+            if slug in pages:
+                views[slug] = views.get(slug, 0) + int(r["metricValues"][0]["value"])
+    return views
+
+
+def map_label(slug, meta):
+    """A page's short name on the map: map_label, else the title up to its first
+    dash or colon (skipping a leading "3DIE" / "iori")."""
+    if meta.get("map_label"):
+        return meta["map_label"]
+    parts = [x.strip() for x in (meta.get("title") or slug).split(" — ")]
+    if len(parts) > 1 and parts[0].lower() in ("3die", "iori", "3die.fr"):
+        parts = parts[1:]
+    name = parts[0]
+    if ": " in name and len(name) > 22:
+        name = name.split(": ")[0]
+    return name
+
+
+def build_map(pages):
+    """Resolve the map block into the tree the landing page draws.
+
+    Returns (tree, problems). Every public page except the landing itself must
+    land in exactly one territory. Siblings are ordered most visited first; the
+    page lays them out centre-out, so the busiest sit on the territory's axis."""
+    spec = load_map()
+    problems = []
+    if not spec.get("territories"):
+        return None, ["pages.meta.json has no map.territories"]
+    public = {s: m for s, m in pages.items() if not m.get("hidden") and s != NAV_HOST
+              and m.get("category") != "internal"}
+    views = map_views(pages)
+    group_names = spec.get("groups", {})
+    terr_of_cat, heads = {}, {}
+    for t in spec["territories"]:
+        for c in t.get("categories", []):
+            if c in terr_of_cat:
+                problems.append(f"map: category {c!r} in two territories")
+            terr_of_cat[c] = t["key"]
+        if t.get("head"):
+            if t["head"] not in public:
+                problems.append(f"map: head {t['head']} of {t['key']} is not a public page")
+            heads[t["head"]] = t
+    # where each page goes: ("head", territory) / ("group", territory, category) / ("page", parent slug)
+    place = {}
+    for slug, meta in public.items():
+        if slug in heads:
+            continue
+        mp = meta.get("map_parent")
+        if mp and "/" in mp and mp not in pages:
+            tk, cat = mp.split("/", 1)
+            if tk not in {t["key"] for t in spec["territories"]}:
+                problems.append(f"map: {slug} map_parent {mp!r} names no territory")
+                continue
+            place[slug] = ("group", tk, cat)
+        elif mp:
+            if mp not in public:
+                problems.append(f"map: {slug} map_parent {mp!r} is not a public page")
+                continue
+            place[slug] = ("page", mp)
+        else:
+            cat = meta.get("category")
+            tk = terr_of_cat.get(cat)
+            if not tk:
+                problems.append(f"map: {slug} (category {cat!r}) has no territory")
+                continue
+            place[slug] = ("group", tk, cat)
+    kids = {}           # parent slug -> [slugs] (pages parented to a page)
+    groups = {}         # (territory, category) -> [slugs]
+    for slug, pl in place.items():
+        if pl[0] == "page":
+            kids.setdefault(pl[1], []).append(slug)
+        else:
+            groups.setdefault((pl[1], pl[2]), []).append(slug)
+    rank = lambda s: (-views.get(s, 0), pages[s].get("order", 0), s)
+
+    def page_node(slug, seen=()):
+        if slug in seen:
+            problems.append(f"map: map_parent loop at {slug}")
+            return {"slug": slug}
+        n = {"slug": slug}
+        ch = [page_node(c, seen + (slug,)) for c in sorted(kids.get(slug, []), key=rank)]
+        if ch:
+            n["children"] = ch
+        return n
+
+    tree = {"centre": spec.get("centre", "IORI"), "start": spec.get("start", 90), "territories": []}
+    for t in spec["territories"]:
+        head = t.get("head")
+        own = set(public[head].get("categories", [public[head].get("category")])) if head else set()
+        direct = list(kids.get(head, [])) if head else []
+        gl = []
+        for (tk, cat), members in groups.items():
+            if tk != t["key"]:
+                continue
+            if cat in own:
+                direct += members
+            else:
+                gl.append({"key": f"{tk}/{cat}", "label": group_names.get(cat, cat.upper()),
+                           "children": [page_node(s) for s in sorted(members, key=rank)],
+                           "views": sum(views.get(s, 0) for s in members)})
+        gl.sort(key=lambda g: (-g["views"], g["key"]))
+        direct_nodes = [page_node(s) for s in sorted(direct, key=rank)]
+        if t.get("sort") == "label":    # a numbered series reads in its own order
+            direct_nodes.sort(key=lambda n: map_label(n["slug"], pages[n["slug"]]))
+        node = {"key": t["key"], "label": t["label"], "hue": t.get("hue", 210),
+                "outer": bool(t.get("outer")), "series": t.get("sort") == "label", "head": head,
+                "pages": direct_nodes,
+                "groups": [{k: v for k, v in g.items() if k != "views"} for g in gl]}
+        tree["territories"].append(node)
+    placed = set(heads)
+
+    def walk(n):
+        placed.add(n["slug"])
+        for c in n.get("children", []):
+            walk(c)
+    for t in tree["territories"]:
+        for n in t["pages"]:
+            walk(n)
+        for g in t["groups"]:
+            for n in g["children"]:
+                walk(n)
+    for slug in sorted(set(public) - placed):
+        problems.append(f"map: public page {slug} has no place on the map")
+    tree["views"] = {s: v for s, v in sorted(views.items()) if s in public}
+    return tree, problems
 
 
 def cmd_manifest():
@@ -810,7 +991,11 @@ def cmd_manifest():
         })
         if "order" in meta:
             entries[-1]["order"] = meta["order"]
-    data = {"generated": date.today().isoformat(), "pages": entries}
+        entries[-1]["label"] = map_label(slug, meta)
+    tree, problems = build_map(pages)
+    data = {"generated": date.today().isoformat(), "map": tree, "pages": entries}
+    for p in problems:
+        print(f"  ! {p}")
     with open(MANIFEST_FILE, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
@@ -902,6 +1087,7 @@ def cmd_check():
             warnings.append(f"long description ({len(d)} chars): {slug}")
         if meta.get("domain") not in ("iori.me", "3die.fr"):
             problems.append(f"invalid domain: {slug} -> {meta.get('domain')}")
+    problems += build_map(pages)[1]
     for slug in sorted(set(RETIRED) & (on_disk | set(pages))):
         problems.append(f"retired page still present: {slug}")
     for slug in sorted(on_disk - set(pages)):

@@ -1,5 +1,484 @@
 {
-  "generated": "2026-11-30",
+  "generated": "2026-12-02",
+  "map": {
+    "centre": "IORI",
+    "start": 90,
+    "territories": [
+      {
+        "key": "iris",
+        "label": "IRIS ENGINE",
+        "hue": 288,
+        "outer": false,
+        "series": false,
+        "head": "iris-engine/index.html",
+        "pages": [
+          {
+            "slug": "meta-iris.html"
+          },
+          {
+            "slug": "iris.html"
+          }
+        ],
+        "groups": []
+      },
+      {
+        "key": "papers",
+        "label": "PAPERS",
+        "hue": 340,
+        "outer": false,
+        "series": true,
+        "head": "papers/index.html",
+        "pages": [
+          {
+            "slug": "fractals.html"
+          },
+          {
+            "slug": "metafractal.html"
+          },
+          {
+            "slug": "radiance-fields.html"
+          },
+          {
+            "slug": "silviculture.html"
+          },
+          {
+            "slug": "drawing-an-iris.html"
+          },
+          {
+            "slug": "lambda_cognition.html"
+          }
+        ],
+        "groups": []
+      },
+      {
+        "key": "fractal",
+        "label": "FRACTAL ENGINE",
+        "hue": 188,
+        "outer": false,
+        "series": false,
+        "head": "fractal-engine/index.html",
+        "pages": [
+          {
+            "slug": "mirrorbrot.html"
+          },
+          {
+            "slug": "fractal-dimension.html"
+          },
+          {
+            "slug": "fractal-engine/paper.html"
+          },
+          {
+            "slug": "mandelbrot-gs.html"
+          },
+          {
+            "slug": "mirrorbrot-16k.html"
+          }
+        ],
+        "groups": [
+          {
+            "key": "fractal/dispheres",
+            "label": "DISPHERES",
+            "children": [
+              {
+                "slug": "disphere.html"
+              },
+              {
+                "slug": "disphere-inverse.html"
+              },
+              {
+                "slug": "disphere-ray.html"
+              },
+              {
+                "slug": "disphere-symmetry.html"
+              }
+            ]
+          },
+          {
+            "key": "fractal/dimensions",
+            "label": "4D",
+            "children": [
+              {
+                "slug": "4cube_volume.html"
+              },
+              {
+                "slug": "4cube.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "flame",
+        "label": "FLAME STRAINS",
+        "hue": 24,
+        "outer": false,
+        "series": false,
+        "head": "flame-strains.html",
+        "pages": [
+          {
+            "slug": "flame-simulation.html"
+          },
+          {
+            "slug": "procedural-flame.html"
+          },
+          {
+            "slug": "flame.html"
+          },
+          {
+            "slug": "voxel-flames-3d.html"
+          },
+          {
+            "slug": "lighter-flame.html"
+          },
+          {
+            "slug": "voxel-flame.html"
+          },
+          {
+            "slug": "voxel-flames.html"
+          }
+        ],
+        "groups": [
+          {
+            "key": "flame/automata",
+            "label": "AUTOMATA",
+            "children": [
+              {
+                "slug": "civilisation-builder.html"
+              },
+              {
+                "slug": "ember-engine.html"
+              },
+              {
+                "slug": "liquid-automata.html"
+              },
+              {
+                "slug": "game-of-life.html"
+              },
+              {
+                "slug": "mycelium.html"
+              },
+              {
+                "slug": "webgl.html"
+              }
+            ]
+          },
+          {
+            "key": "flame/fluids",
+            "label": "FLUIDS",
+            "children": [
+              {
+                "slug": "fluid.html"
+              },
+              {
+                "slug": "bismuth-fluid.html"
+              },
+              {
+                "slug": "bubbles.html"
+              },
+              {
+                "slug": "diffusion-fluid.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "lab",
+        "label": "LAB",
+        "hue": 130,
+        "outer": true,
+        "series": false,
+        "head": null,
+        "pages": [],
+        "groups": [
+          {
+            "key": "lab/organisms",
+            "label": "ORGANISMS",
+            "children": [
+              {
+                "slug": "petri/index.html"
+              },
+              {
+                "slug": "crystalize.html"
+              },
+              {
+                "slug": "slime-mold.html"
+              },
+              {
+                "slug": "dandelion-cycle.html"
+              },
+              {
+                "slug": "fungal-growth.html"
+              }
+            ]
+          },
+          {
+            "key": "lab/gravity",
+            "label": "GRAVITY",
+            "children": [
+              {
+                "slug": "death.html"
+              },
+              {
+                "slug": "orbitals.html"
+              },
+              {
+                "slug": "universe.html"
+              },
+              {
+                "slug": "three-body-shaded.html"
+              },
+              {
+                "slug": "three-body.html"
+              },
+              {
+                "slug": "two-body.html"
+              }
+            ]
+          },
+          {
+            "key": "lab/materials",
+            "label": "MATERIALS",
+            "children": [
+              {
+                "slug": "aquarium.html"
+              },
+              {
+                "slug": "nasal-wave.html"
+              },
+              {
+                "slug": "cracks-aberration.html"
+              },
+              {
+                "slug": "cracks.html"
+              },
+              {
+                "slug": "dither-types.html"
+              },
+              {
+                "slug": "maska.html"
+              },
+              {
+                "slug": "multiOS.html"
+              },
+              {
+                "slug": "sigmoid-helix.html"
+              },
+              {
+                "slug": "watercolor.html"
+              }
+            ]
+          },
+          {
+            "key": "lab/experiment",
+            "label": "STUDIES",
+            "children": [
+              {
+                "slug": "socci.html"
+              },
+              {
+                "slug": "iori.html"
+              },
+              {
+                "slug": "lili.html"
+              }
+            ]
+          },
+          {
+            "key": "lab/voxels",
+            "label": "VOXELS",
+            "children": [
+              {
+                "slug": "voxel-sandbox.html"
+              },
+              {
+                "slug": "voxel-scale-less.html"
+              },
+              {
+                "slug": "voxel-terrain.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "3die",
+        "label": "3DIE",
+        "hue": 58,
+        "outer": false,
+        "series": false,
+        "head": "index.html",
+        "pages": [
+          {
+            "slug": "start.html"
+          },
+          {
+            "slug": "info.html"
+          },
+          {
+            "slug": "shop.html"
+          },
+          {
+            "slug": "indent.html"
+          },
+          {
+            "slug": "music.html"
+          }
+        ],
+        "groups": [
+          {
+            "key": "3die/hub",
+            "label": "MAPS",
+            "children": [
+              {
+                "slug": "portfolio.html"
+              },
+              {
+                "slug": "umprum.html"
+              },
+              {
+                "slug": "web.html"
+              },
+              {
+                "slug": "web3d.html"
+              }
+            ]
+          },
+          {
+            "key": "3die/game",
+            "label": "GAMES",
+            "children": [
+              {
+                "slug": "blackjach/index.html"
+              },
+              {
+                "slug": "pi.html"
+              },
+              {
+                "slug": "game_multiplayer.html"
+              },
+              {
+                "slug": "poster.html"
+              },
+              {
+                "slug": "sudoku.html"
+              },
+              {
+                "slug": "game.html"
+              },
+              {
+                "slug": "tomasek.html"
+              },
+              {
+                "slug": "darkwood.html"
+              },
+              {
+                "slug": "tboi2.html"
+              }
+            ]
+          },
+          {
+            "key": "3die/tools",
+            "label": "TOOLS",
+            "children": [
+              {
+                "slug": "audio/index.html"
+              },
+              {
+                "slug": "moshine/index.html"
+              }
+            ]
+          },
+          {
+            "key": "3die/artist",
+            "label": "ARTISTS",
+            "children": [
+              {
+                "slug": "moises.html"
+              },
+              {
+                "slug": "crow_archduke.html"
+              },
+              {
+                "slug": "jachym.html"
+              }
+            ]
+          },
+          {
+            "key": "3die/client",
+            "label": "CLIENTS",
+            "children": [
+              {
+                "slug": "websites.html"
+              },
+              {
+                "slug": "metyou.html"
+              },
+              {
+                "slug": "univerzum.html"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "views": {
+      "4cube_volume.html": 5,
+      "aquarium.html": 12,
+      "audio/index.html": 56,
+      "bismuth-fluid.html": 6,
+      "blackjach/index.html": 43,
+      "civilisation-builder.html": 10,
+      "crow_archduke.html": 16,
+      "crystalize.html": 9,
+      "darkwood.html": 2,
+      "death.html": 11,
+      "disphere.html": 6,
+      "ember-engine.html": 9,
+      "flame-simulation.html": 16,
+      "flame-strains.html": 20,
+      "flame.html": 5,
+      "fluid.html": 14,
+      "fractal-dimension.html": 5,
+      "fractal-engine/index.html": 25,
+      "fractals.html": 32,
+      "game.html": 3,
+      "game_multiplayer.html": 4,
+      "indent.html": 1,
+      "index.html": 161,
+      "info.html": 14,
+      "iris-engine/index.html": 58,
+      "jachym.html": 14,
+      "lambda_cognition.html": 10,
+      "liquid-automata.html": 7,
+      "meta-iris.html": 14,
+      "metafractal.html": 2,
+      "mirrorbrot.html": 8,
+      "moises.html": 18,
+      "moshine/index.html": 14,
+      "nasal-wave.html": 6,
+      "orbitals.html": 6,
+      "petri/index.html": 20,
+      "pi.html": 17,
+      "portfolio.html": 102,
+      "poster.html": 4,
+      "procedural-flame.html": 6,
+      "shop.html": 14,
+      "silviculture.html": 1,
+      "slime-mold.html": 6,
+      "socci.html": 6,
+      "start.html": 45,
+      "sudoku.html": 4,
+      "tboi2.html": 1,
+      "tomasek.html": 3,
+      "umprum.html": 17,
+      "universe.html": 5,
+      "voxel-flames-3d.html": 5,
+      "web.html": 15,
+      "web3d.html": 8,
+      "websites.html": 2
+    }
+  },
   "pages": [
     {
       "slug": "4cube.html",
@@ -10,7 +489,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/4cube.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Binary-Pure Tesseract"
     },
     {
       "slug": "4cube_volume.html",
@@ -21,7 +501,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/4cube_volume.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "4D Tesseract Slicer"
     },
     {
       "slug": "aquarium.html",
@@ -32,7 +513,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/aquarium.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Pixel Art SDF Aquarium"
     },
     {
       "slug": "audio/index.html",
@@ -43,7 +525,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/audio/",
       "og_image": null,
-      "lastmod": "2026-11-02"
+      "lastmod": "2026-11-02",
+      "label": "Audio Tools"
     },
     {
       "slug": "bismuth-fluid.html",
@@ -54,7 +537,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/bismuth-fluid.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Bismuth Crystal Fluid"
     },
     {
       "slug": "blackjach/index.html",
@@ -65,7 +549,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/blackjach/",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "blackjach"
     },
     {
       "slug": "bubbles.html",
@@ -76,7 +561,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/bubbles.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Iridescent Bubbles"
     },
     {
       "slug": "civilisation-builder.html",
@@ -87,7 +573,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/civilisation-builder.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Civilisation Builder"
     },
     {
       "slug": "cracks-aberration.html",
@@ -98,7 +585,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/cracks-aberration.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Shattered LCD"
     },
     {
       "slug": "cracks.html",
@@ -109,7 +597,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/cracks.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Grayscale Shatter Simulator"
     },
     {
       "slug": "crow_archduke.html",
@@ -120,7 +609,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/crow_archduke.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "crow_archduke"
     },
     {
       "slug": "crystalize.html",
@@ -131,7 +621,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/crystalize.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Cryo-Genesis v5.3"
     },
     {
       "slug": "dandelion-cycle.html",
@@ -142,7 +633,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/dandelion-cycle.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Organic Dandelion Journey"
     },
     {
       "slug": "darkwood.html",
@@ -153,7 +645,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/darkwood.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Unction"
     },
     {
       "slug": "death.html",
@@ -164,7 +657,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/death.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "death.sh"
     },
     {
       "slug": "diffusion-fluid.html",
@@ -175,7 +669,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/diffusion-fluid.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Diffusion Fluid"
     },
     {
       "slug": "disphere-inverse.html",
@@ -186,7 +681,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/disphere-inverse.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Disphere Inverse"
     },
     {
       "slug": "disphere-ray.html",
@@ -197,7 +693,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/disphere-ray.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Disphere Ray"
     },
     {
       "slug": "disphere-symmetry.html",
@@ -208,7 +705,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/disphere-symmetry.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Disphere Symmetry"
     },
     {
       "slug": "disphere.html",
@@ -219,7 +717,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/disphere.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Disphere"
     },
     {
       "slug": "dither-types.html",
@@ -230,7 +729,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/dither-types.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Procedural Dither Comparison Grid"
     },
     {
       "slug": "drawing-an-iris.html",
@@ -241,7 +741,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/drawing-an-iris.html",
       "og_image": null,
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-11-12",
+      "label": "0.5 · Drawing an Iris"
     },
     {
       "slug": "ember-engine.html",
@@ -252,7 +753,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/ember-engine.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Ember Engine"
     },
     {
       "slug": "flame-simulation.html",
@@ -263,7 +765,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/flame-simulation.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Fire Simulator"
     },
     {
       "slug": "flame-strains.html",
@@ -274,7 +777,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/flame-strains.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Flame Strains"
     },
     {
       "slug": "flame.html",
@@ -285,7 +789,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/flame.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "2D Fire"
     },
     {
       "slug": "fluid.html",
@@ -296,7 +801,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/fluid.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Toroidal Fluid Simulation"
     },
     {
       "slug": "fractal-dimension.html",
@@ -307,7 +813,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/fractal-dimension.html",
       "og_image": null,
-      "lastmod": "2026-10-26"
+      "lastmod": "2026-10-26",
+      "label": "N-Dimensional Viewer"
     },
     {
       "slug": "fractal-engine/index.html",
@@ -318,7 +825,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/fractal-engine/",
       "og_image": null,
-      "lastmod": "2026-11-04"
+      "lastmod": "2026-11-04",
+      "label": "Fractal Engine"
     },
     {
       "slug": "fractal-engine/paper.html",
@@ -329,7 +837,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/fractal-engine/paper.html",
       "og_image": null,
-      "lastmod": "2026-11-10"
+      "lastmod": "2026-11-10",
+      "label": "Fractal Engine Paper"
     },
     {
       "slug": "fractals.html",
@@ -340,7 +849,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/fractals.html",
       "og_image": null,
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-11-12",
+      "label": "0 · Fractal Optimization"
     },
     {
       "slug": "fungal-growth.html",
@@ -351,7 +861,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/fungal-growth.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "SDF Jelly Fungus Timelapse"
     },
     {
       "slug": "game-of-life.html",
@@ -362,7 +873,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/game-of-life.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Game of Life"
     },
     {
       "slug": "game.html",
@@ -373,7 +885,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/game.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "RPG Tennis"
     },
     {
       "slug": "game_multiplayer.html",
@@ -384,7 +897,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/game_multiplayer.html",
       "og_image": null,
-      "lastmod": "2026-10-26"
+      "lastmod": "2026-10-26",
+      "label": "RPG Tennis Multiplayer"
     },
     {
       "slug": "indent.html",
@@ -395,7 +909,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/indent.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Alternate Gateway"
     },
     {
       "slug": "index.html",
@@ -406,7 +921,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/",
       "og_image": null,
-      "lastmod": "2026-11-09"
+      "lastmod": "2026-11-09",
+      "label": "3DIE"
     },
     {
       "slug": "info.html",
@@ -417,7 +933,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/info.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "About & Contact"
     },
     {
       "slug": "iori.html",
@@ -428,7 +945,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/iori.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Splat Showcase"
     },
     {
       "slug": "iori_INDEX.html",
@@ -439,7 +957,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/",
       "og_image": null,
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-11-12",
+      "label": "Flow Lenia Node Web"
     },
     {
       "slug": "iris-engine/index.html",
@@ -451,7 +970,8 @@
       "url": "https://iori.me/iris-engine/",
       "og_image": null,
       "lastmod": "2026-11-12",
-      "order": 3
+      "order": 3,
+      "label": "Iris Engine"
     },
     {
       "slug": "iris.html",
@@ -463,7 +983,8 @@
       "url": "https://iori.me/iris.html",
       "og_image": null,
       "lastmod": "2026-09-27",
-      "order": 1
+      "order": 1,
+      "label": "Procedural Iris"
     },
     {
       "slug": "jachym.html",
@@ -474,7 +995,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/jachym.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "jáchym"
     },
     {
       "slug": "lambda_cognition.html",
@@ -485,7 +1007,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/lambda_cognition.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "4 · Lambda Cognition"
     },
     {
       "slug": "lighter-flame.html",
@@ -496,7 +1019,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/lighter-flame.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Lighter Flame Engine"
     },
     {
       "slug": "lili.html",
@@ -507,7 +1031,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/lili.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "lili"
     },
     {
       "slug": "liquid-automata.html",
@@ -518,7 +1043,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/liquid-automata.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Frost"
     },
     {
       "slug": "mandelbrot-gs.html",
@@ -529,7 +1055,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/mandelbrot-gs.html",
       "og_image": null,
-      "lastmod": "2026-11-09"
+      "lastmod": "2026-11-09",
+      "label": "Image-GS Nebulabrot"
     },
     {
       "slug": "maska.html",
@@ -540,7 +1067,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/maska.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Face Landmarker WebGL"
     },
     {
       "slug": "meta-iris.html",
@@ -552,7 +1080,8 @@
       "url": "https://iori.me/meta-iris.html",
       "og_image": null,
       "lastmod": "2026-09-27",
-      "order": 2
+      "order": 2,
+      "label": "Meta Iris"
     },
     {
       "slug": "metafractal.html",
@@ -563,7 +1092,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/metafractal.html",
       "og_image": null,
-      "lastmod": "2026-11-10"
+      "lastmod": "2026-11-10",
+      "label": "0.1 · Metafractal"
     },
     {
       "slug": "metyou.html",
@@ -574,7 +1104,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/metyou.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "MetYou.ai"
     },
     {
       "slug": "mirrorbrot-16k.html",
@@ -585,7 +1116,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/mirrorbrot-16k.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Mirrorbrot"
     },
     {
       "slug": "mirrorbrot.html",
@@ -596,7 +1128,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/mirrorbrot.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Mirrorbrot"
     },
     {
       "slug": "moises.html",
@@ -607,7 +1140,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/moises.html",
       "og_image": null,
-      "lastmod": "2026-10-10"
+      "lastmod": "2026-10-10",
+      "label": "moises"
     },
     {
       "slug": "moshine/index.html",
@@ -618,7 +1152,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/moshine/",
       "og_image": null,
-      "lastmod": "2026-10-30"
+      "lastmod": "2026-10-30",
+      "label": "MOSHINE"
     },
     {
       "slug": "multiOS.html",
@@ -629,7 +1164,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/multiOS.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Multi-OS VJ Studio Environment"
     },
     {
       "slug": "music.html",
@@ -640,7 +1176,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/music.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Music"
     },
     {
       "slug": "mycelium.html",
@@ -651,7 +1188,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/mycelium.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Mycelium Engine"
     },
     {
       "slug": "nasal-wave.html",
@@ -662,7 +1200,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/nasal-wave.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Nasal Wave Engine"
     },
     {
       "slug": "orbitals.html",
@@ -673,7 +1212,20 @@
       "domain": "iori.me",
       "url": "https://iori.me/orbitals.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Hydrogen Orbitals"
+    },
+    {
+      "slug": "papers/index.html",
+      "title": "Papers — iori",
+      "description": "iori's paper series: fractal roughness, cellular automata, tensor landscapes, document diffusion and lambda cognition, each a page to read and play with.",
+      "category": "essay",
+      "type": "experiment",
+      "domain": "3die.fr",
+      "url": "https://3die.fr/papers/",
+      "og_image": null,
+      "lastmod": "2026-11-12",
+      "label": "Papers"
     },
     {
       "slug": "petri/index.html",
@@ -684,7 +1236,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/petri/",
       "og_image": null,
-      "lastmod": "2026-10-30"
+      "lastmod": "2026-10-30",
+      "label": "Petri"
     },
     {
       "slug": "pi.html",
@@ -695,7 +1248,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/pi.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Learn PI by Heart"
     },
     {
       "slug": "portfolio.html",
@@ -706,7 +1260,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/portfolio.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Portfolio"
     },
     {
       "slug": "poster.html",
@@ -717,7 +1272,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/poster.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Gyro Labyrinth"
     },
     {
       "slug": "procedural-flame.html",
@@ -728,7 +1284,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/procedural-flame.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "WebGL Volumetric Flame"
     },
     {
       "slug": "radiance-fields.html",
@@ -739,7 +1296,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/radiance-fields.html",
       "og_image": null,
-      "lastmod": "2026-11-10"
+      "lastmod": "2026-11-10",
+      "label": "0.2 · Radiance Fields"
     },
     {
       "slug": "shop.html",
@@ -750,7 +1308,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/shop.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Shop"
     },
     {
       "slug": "sigmoid-helix.html",
@@ -761,7 +1320,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/sigmoid-helix.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Kinetic Sigmoid Helix"
     },
     {
       "slug": "silviculture.html",
@@ -772,7 +1332,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/silviculture.html",
       "og_image": null,
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-11-12",
+      "label": "0.3 · Synthetic Silviculture"
     },
     {
       "slug": "slime-mold.html",
@@ -783,7 +1344,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/slime-mold.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Procedural Physarum Simulation"
     },
     {
       "slug": "socci.html",
@@ -794,7 +1356,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/socci.html",
       "og_image": "images/socci-base-island.avif",
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Socci Project"
     },
     {
       "slug": "start.html",
@@ -805,7 +1368,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/start.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Start"
     },
     {
       "slug": "sudoku.html",
@@ -816,7 +1380,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/sudoku.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "SUDOKU Minimal"
     },
     {
       "slug": "tboi2.html",
@@ -827,7 +1392,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/tboi2.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "TBOI Ballistics"
     },
     {
       "slug": "three-body-shaded.html",
@@ -838,7 +1404,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/three-body-shaded.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "3-Body Gravity"
     },
     {
       "slug": "three-body.html",
@@ -849,7 +1416,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/three-body.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "3-Body Gravity Simulation"
     },
     {
       "slug": "tomasek.html",
@@ -860,7 +1428,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/tomasek.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "3D Gyroscope Dice Roller"
     },
     {
       "slug": "two-body.html",
@@ -871,7 +1440,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/two-body.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "2-Body Gravity Simulation"
     },
     {
       "slug": "umprum.html",
@@ -882,7 +1452,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/umprum.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Linktree"
     },
     {
       "slug": "universe.html",
@@ -893,7 +1464,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/universe.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Cyclic Universe"
     },
     {
       "slug": "univerzum.html",
@@ -904,7 +1476,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/univerzum.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "ZŠ Univerzum"
     },
     {
       "slug": "voxel-flame.html",
@@ -915,7 +1488,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/voxel-flame.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Voxel Flame"
     },
     {
       "slug": "voxel-flames-3d.html",
@@ -926,7 +1500,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/voxel-flames-3d.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Voxel Flames 3D"
     },
     {
       "slug": "voxel-flames.html",
@@ -937,7 +1512,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/voxel-flames.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Voxel Flames"
     },
     {
       "slug": "voxel-sandbox.html",
@@ -948,7 +1524,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/voxel-sandbox.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "WebGPU Interactive Voxel Sandbox"
     },
     {
       "slug": "voxel-scale-less.html",
@@ -959,7 +1536,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/voxel-scale-less.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "WebGPU PSVO Voxel Engine"
     },
     {
       "slug": "voxel-terrain.html",
@@ -970,7 +1548,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/voxel-terrain.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "WebGPU Voxel Terrain"
     },
     {
       "slug": "watercolor.html",
@@ -981,7 +1560,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/watercolor.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Realistic Ink Water Engine"
     },
     {
       "slug": "web.html",
@@ -992,7 +1572,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/web.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "Node Web"
     },
     {
       "slug": "web3d.html",
@@ -1003,7 +1584,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/web3d.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "3D Node Web"
     },
     {
       "slug": "webgl.html",
@@ -1014,7 +1596,8 @@
       "domain": "iori.me",
       "url": "https://iori.me/webgl.html",
       "og_image": null,
-      "lastmod": "2026-09-27"
+      "lastmod": "2026-09-27",
+      "label": "WEBGL Sandbox"
     },
     {
       "slug": "websites.html",
@@ -1025,7 +1608,8 @@
       "domain": "3die.fr",
       "url": "https://3die.fr/websites.html",
       "og_image": null,
-      "lastmod": "2026-11-06"
+      "lastmod": "2026-11-06",
+      "label": "Client Websites"
     }
   ]
 }

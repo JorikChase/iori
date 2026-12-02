@@ -173,10 +173,18 @@ def head(prefix):
             f"    <link rel=\"stylesheet\" href=\"{prefix}papers/fractals/paper.css?v=3\">\n</head>\n")
 
 
+def hidden_pages():
+    """Slugs the registry keeps hidden: a public page must not link to them."""
+    import json
+    with open(os.path.join(ROOT, "pages.meta.json"), encoding="utf-8") as fh:
+        return {s for s, m in json.load(fh)["pages"].items() if m.get("hidden")}
+
+
 def series_list(prefix, current=None):
     out = ['      <ul class="series">']
+    hidden = hidden_pages() if current is None else set()   # the index is public; the stubs are not
     for n, slug, title, state, desc in SERIES:
-        t = e(title) if slug == current else f'<a href="{prefix}{slug}">{e(title)}</a>'
+        t = e(title) if slug == current or slug in hidden else f'<a href="{prefix}{slug}">{e(title)}</a>'
         out.append(f'        <li><span class="n">{n}</span>{t}<span class="state">{e(state)}</span>\n'
                    f'          <p>{e(desc)}</p></li>')
     out.append('      </ul>')

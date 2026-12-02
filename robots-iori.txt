@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /papers/study/
 Disallow: /404.html
 Disallow: /audio/docs.html
 Disallow: /audio/icon/blue-cream/
@@ -44,7 +45,6 @@ Disallow: /moshine/icon/magenta/
 Disallow: /moshine/icon/pink/
 Disallow: /moshine/icon/smear/
 Disallow: /moshine/lab.html
-Disallow: /papers/
 Disallow: /petri/icon/colony/
 Disallow: /petri/icon/three-strains/
 Disallow: /petri/icon/white/

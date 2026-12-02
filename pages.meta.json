@@ -1,5 +1,97 @@
 {
   "$schema_note": "Registry for site.py — every public HTML page gets an entry. New pages are auto-added with TODO flags by `python3 site.py scan`. domain = canonical home; hidden = excluded from sitemap/hubs + noindex.",
+  "map": {
+    "note": "The landing map on iori.me (iori_INDEX.html), and the order of its crawlable index. IORI is the centre; the territories ring it counter-clockwise from 'start' degrees (0 = east), each a slice of the compass sized by its pages. A territory takes the pages of its categories: the head's own category hangs off the head, every other category becomes one named group cell. 'outer' sets a territory further out than the main ring. Per page, map_parent moves it (a page slug, or '<territory>/<category>' for a group) and map_label is its short name on the map. 'sort': 'label' keeps a numbered series in its own order; otherwise, within a level, the most visited pages (tools/seo-audit/out/google_report.json, when present) sit nearest the territory's axis. site.py manifest writes the resolved tree into pages.json; site.py check fails on a public page with no place.",
+    "centre": "IORI",
+    "start": 90,
+    "territories": [
+      {
+        "key": "iris",
+        "label": "IRIS ENGINE",
+        "head": "iris-engine/index.html",
+        "hue": 288,
+        "categories": [
+          "eyes"
+        ]
+      },
+      {
+        "key": "papers",
+        "label": "PAPERS",
+        "head": "papers/index.html",
+        "hue": 340,
+        "categories": [
+          "essay"
+        ],
+        "sort": "label"
+      },
+      {
+        "key": "fractal",
+        "label": "FRACTAL ENGINE",
+        "head": "fractal-engine/index.html",
+        "hue": 188,
+        "categories": [
+          "fractals",
+          "dispheres",
+          "dimensions"
+        ]
+      },
+      {
+        "key": "flame",
+        "label": "FLAME STRAINS",
+        "head": "flame-strains.html",
+        "hue": 24,
+        "categories": [
+          "flames",
+          "automata",
+          "fluids"
+        ]
+      },
+      {
+        "key": "lab",
+        "label": "LAB",
+        "head": null,
+        "hue": 130,
+        "outer": true,
+        "categories": [
+          "organisms",
+          "gravity",
+          "materials",
+          "voxels",
+          "experiment"
+        ]
+      },
+      {
+        "key": "3die",
+        "label": "3DIE",
+        "head": "index.html",
+        "hue": 58,
+        "categories": [
+          "site",
+          "game",
+          "artist",
+          "client",
+          "tools",
+          "hub"
+        ]
+      }
+    ],
+    "groups": {
+      "automata": "AUTOMATA",
+      "fluids": "FLUIDS",
+      "dispheres": "DISPHERES",
+      "dimensions": "4D",
+      "game": "GAMES",
+      "artist": "ARTISTS",
+      "client": "CLIENTS",
+      "tools": "TOOLS",
+      "hub": "MAPS",
+      "organisms": "ORGANISMS",
+      "gravity": "GRAVITY",
+      "materials": "MATERIALS",
+      "voxels": "VOXELS",
+      "experiment": "STUDIES"
+    }
+  },
   "pages": {
     "404.html": {
       "title": "404 — Nothing Here",
@@ -529,7 +621,9 @@
           "iori"
         ],
         "date": "2026-11-12"
-      }
+      },
+      "map_parent": "papers/index.html",
+      "map_label": "0.5 · Drawing an Iris"
     },
     "ember-engine.html": {
       "title": "Ember Engine — Cellular Automata Fire",
@@ -545,7 +639,9 @@
       "category": "automata",
       "domain": "iori.me",
       "type": "experiment",
-      "priority": 0.6
+      "priority": 0.6,
+      "map_parent": "flame-strains.html",
+      "map_label": "Fire Simulator"
     },
     "flame-strains.html": {
       "title": "Flame Strains — Automata Burning in a Volumetric Flame",
@@ -553,7 +649,8 @@
       "category": "flames",
       "domain": "iori.me",
       "type": "experiment",
-      "priority": 0.6
+      "priority": 0.6,
+      "map_label": "Flame Strains"
     },
     "flame.html": {
       "title": "2D Fire Simulator",
@@ -561,7 +658,9 @@
       "category": "automata",
       "domain": "iori.me",
       "type": "experiment",
-      "priority": 0.6
+      "priority": 0.6,
+      "map_parent": "flame-strains.html",
+      "map_label": "2D Fire"
     },
     "fluid.html": {
       "title": "Toroidal Fluid Simulation",
@@ -654,7 +753,8 @@
       "icon_gallery": "fractal-engine/icon/seahorse/index.html",
       "touch_icon": "icon/seahorse/180.png",
       "manifest": "icon/seahorse/manifest.json",
-      "docs": "fractal-engine/paper.html"
+      "docs": "fractal-engine/paper.html",
+      "map_label": "Fractal Engine"
     },
     "fractal-engine/paper.html": {
       "title": "The Fractal Engine, Tool by Tool",
@@ -663,7 +763,8 @@
       "domain": "iori.me",
       "type": "experiment",
       "priority": 0.5,
-      "docs": "fractal-engine/paper.html"
+      "docs": "fractal-engine/paper.html",
+      "map_label": "Fractal Engine Paper"
     },
     "fractals.html": {
       "title": "Fractal Optimization Through a Procedural Lens",
@@ -677,7 +778,9 @@
           "iori"
         ],
         "date": "2025-10-14"
-      }
+      },
+      "map_parent": "papers/index.html",
+      "map_label": "0 · Fractal Optimization"
     },
     "fungal-growth.html": {
       "title": "SDF Jelly Fungus Timelapse",
@@ -701,7 +804,8 @@
       "category": "game",
       "domain": "3die.fr",
       "type": "game",
-      "priority": 0.7
+      "priority": 0.7,
+      "map_label": "RPG Tennis"
     },
     "game_multiplayer.html": {
       "title": "RPG Tennis Multiplayer — 3DIE Game",
@@ -709,7 +813,8 @@
       "category": "game",
       "domain": "3die.fr",
       "type": "game",
-      "priority": 0.7
+      "priority": 0.7,
+      "map_label": "RPG Tennis Multiplayer"
     },
     "indent.html": {
       "title": "3DIE.FR — Alternate Gateway",
@@ -717,7 +822,8 @@
       "category": "site",
       "domain": "3die.fr",
       "type": "site",
-      "priority": 0.4
+      "priority": 0.4,
+      "map_label": "Alternate Gateway"
     },
     "index.html": {
       "title": "3DIE — Design, Art & Technologies Label",
@@ -726,7 +832,8 @@
       "domain": "3die.fr",
       "type": "site",
       "priority": 1.0,
-      "menu_pos": "bl"
+      "menu_pos": "bl",
+      "map_label": "3DIE"
     },
     "info.html": {
       "title": "About & Contact — 3DIE",
@@ -734,7 +841,8 @@
       "category": "site",
       "domain": "3die.fr",
       "type": "site",
-      "priority": 0.8
+      "priority": 0.8,
+      "map_label": "About & Contact"
     },
     "iori.html": {
       "title": "iori — Interactive 3D Splat Showcase",
@@ -742,7 +850,9 @@
       "category": "site",
       "domain": "iori.me",
       "type": "artist",
-      "priority": 0.7
+      "priority": 0.7,
+      "map_parent": "lab/experiment",
+      "map_label": "Splat Showcase"
     },
     "iori_INDEX.html": {
       "title": "iori — Flow Lenia Node Web",
@@ -791,7 +901,8 @@
       "menu_pos": "bl",
       "icon_gallery": "iris-engine/icon/fitted/index.html",
       "touch_icon": "icon/fitted/180.png",
-      "manifest": "icon/fitted/manifest.json"
+      "manifest": "icon/fitted/manifest.json",
+      "map_label": "Iris Engine"
     },
     "iris.html": {
       "title": "Procedural Iris",
@@ -827,7 +938,8 @@
       "category": "essay",
       "domain": "iori.me",
       "type": "experiment",
-      "priority": 0.5
+      "priority": 0.5,
+      "map_label": "4 · Lambda Cognition"
     },
     "lighter-flame.html": {
       "title": "Lighter Flame Engine",
@@ -862,7 +974,8 @@
       "category": "automata",
       "domain": "iori.me",
       "type": "experiment",
-      "priority": 0.5
+      "priority": 0.5,
+      "map_label": "Frost"
     },
     "mandelbrot-gs.html": {
       "title": "Image-GS Nebulabrot",
@@ -889,7 +1002,8 @@
       "type": "experiment",
       "priority": 0.5,
       "menu_pos": "tl",
-      "order": 2
+      "order": 2,
+      "map_label": "Meta Iris"
     },
     "metafractal.html": {
       "title": "Metafractal: The Space of Fractals Is Fractal",
@@ -903,7 +1017,9 @@
           "iori"
         ],
         "date": "2026-10-29"
-      }
+      },
+      "map_parent": "papers/index.html",
+      "map_label": "0.1 · Metafractal"
     },
     "metyou.html": {
       "title": "MetYou.ai — Design Engineering Case Study",
@@ -1024,7 +1140,8 @@
       "category": "site",
       "domain": "3die.fr",
       "type": "site",
-      "priority": 0.7
+      "priority": 0.7,
+      "map_label": "Music"
     },
     "mycelium.html": {
       "title": "Mycelium Engine — Cellular Automata",
@@ -1054,10 +1171,10 @@
       "title": "Papers — iori",
       "description": "iori's paper series: fractal roughness, cellular automata, tensor landscapes, document diffusion and lambda cognition, each a page to read and play with.",
       "category": "essay",
-      "domain": "iori.me",
+      "domain": "3die.fr",
       "type": "experiment",
       "priority": 0.3,
-      "hidden": true
+      "map_label": "Papers"
     },
     "petri/icon/colony/index.html": {
       "title": "Petri icon: Colony",
@@ -1126,7 +1243,8 @@
       "type": "site",
       "priority": 0.9,
       "menu_pos": "br",
-      "menu": false
+      "menu": false,
+      "map_label": "Portfolio"
     },
     "poster.html": {
       "title": "Gyro Labyrinth — Optimized",
@@ -1156,7 +1274,9 @@
           "iori"
         ],
         "date": "2026-10-29"
-      }
+      },
+      "map_parent": "papers/index.html",
+      "map_label": "0.2 · Radiance Fields"
     },
     "shop.html": {
       "title": "3DIE Shop — 3D Models & Printed Objects",
@@ -1164,7 +1284,8 @@
       "category": "site",
       "domain": "3die.fr",
       "type": "site",
-      "priority": 0.8
+      "priority": 0.8,
+      "map_label": "Shop"
     },
     "sigmoid-helix.html": {
       "title": "Kinetic Sigmoid Helix — Terminal Edition",
@@ -1186,7 +1307,9 @@
           "iori"
         ],
         "date": "2026-11-07"
-      }
+      },
+      "map_parent": "papers/index.html",
+      "map_label": "0.3 · Synthetic Silviculture"
     },
     "slime-mold.html": {
       "title": "Procedural Physarum Simulation",
@@ -1213,7 +1336,9 @@
       "domain": "3die.fr",
       "type": "experiment",
       "priority": 0.6,
-      "menu": false
+      "menu": false,
+      "map_parent": "index.html",
+      "map_label": "Start"
     },
     "sudoku.html": {
       "title": "SUDOKU Minimal",
@@ -1230,7 +1355,8 @@
       "category": "game",
       "domain": "3die.fr",
       "type": "game",
-      "priority": 0.6
+      "priority": 0.6,
+      "map_label": "TBOI Ballistics"
     },
     "tensor-landscapes.html": {
       "title": "Fractal Optimization of Tensor Landscapes",
@@ -1298,7 +1424,9 @@
       "category": "site",
       "domain": "iori.me",
       "type": "artist",
-      "priority": 0.6
+      "priority": 0.6,
+      "map_parent": "3die/hub",
+      "map_label": "Linktree"
     },
     "universe.html": {
       "title": "Cyclic Universe — Spacetime Distortion",
@@ -1378,7 +1506,8 @@
       "category": "hub",
       "domain": "iori.me",
       "type": "site",
-      "priority": 1.0
+      "priority": 1.0,
+      "map_label": "Node Web"
     },
     "web3d.html": {
       "title": "iori — 3D Node Web: Gravity & Orbits",
@@ -1386,7 +1515,8 @@
       "category": "hub",
       "domain": "iori.me",
       "type": "site",
-      "priority": 0.7
+      "priority": 0.7,
+      "map_label": "3D Node Web"
     },
     "webgl.html": {
       "title": "WEBGL Sandbox",

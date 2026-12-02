@@ -313,6 +313,11 @@
             color: rgba(255,255,255,0.35); text-transform: uppercase;
             margin: 26px 0 8px; border-bottom: 1px dashed rgba(255,255,255,0.14); padding-bottom: 5px;
         }
+        #site-index h3 {
+            font-family: monospace; font-size: 9px; letter-spacing: 2.6px; font-weight: 400;
+            color: rgba(255,255,255,0.28); text-transform: uppercase; margin: 14px 0 6px 12px;
+        }
+        #site-index h3 + ul { margin-left: 12px; }
         #site-index ul { list-style: none; columns: 2; column-gap: 32px; }
         @media (max-width: 620px) { #site-index ul { columns: 1; } }
         #site-index li { break-inside: avoid; margin: 3px 0; }
@@ -351,6 +356,84 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.7), 0 0 16px rgba(255, 230, 0, 0.45);
         }
 
+        /* ---------- unfold ----------
+           A project's label carries a + that unfolds its territory; the sheet
+           lists what is inside, a line on each. Left on a desktop, a bottom
+           sheet on a phone. */
+        .hud-unfold {
+            position: relative; z-index: 1;
+            display: inline-block; margin-left: 8px; padding: 0 5px;
+            border: 1px solid rgba(var(--card-rgb, 255, 230, 0), 0.7);
+            color: rgb(var(--card-rgb, 255, 230, 0)); cursor: pointer;
+        }
+        .hud-unfold:hover { background: rgb(var(--card-rgb, 255, 230, 0)); color: #000; text-shadow: none; }
+        .hud-card.head .hud-card-title { font-size: 11px; letter-spacing: 1.5px; }
+        .hud-card.head { padding: 5px 10px; }
+        .hud-card.centre { --card-rgb: 225, 235, 255; }
+        .hud-card.dim { opacity: 0.4; }
+        .hud-card.open { border-color: #FFE600; }
+        .hud-card.open .hud-unfold { background: #FFE600; color: #000; border-color: #FFE600; text-shadow: none; }
+
+        #sheet {
+            position: absolute; z-index: 15; left: 16px; top: 76px; bottom: 64px; width: 300px;
+            overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+            background: rgba(6, 8, 12, 0.74);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(var(--card-rgb, 255, 230, 0), 0.32);
+            border-left: 3px solid rgb(var(--card-rgb, 255, 230, 0));
+            font-family: monospace; padding-bottom: 12px;
+        }
+        #sheet[hidden] { display: none; }
+        #sheet, #sheet * { touch-action: pan-y; }
+        #sheet .sheet-head {
+            position: sticky; top: 0; z-index: 1;
+            display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px;
+            background: rgba(6, 8, 12, 0.94); border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+        }
+        #sheet .crumbs { flex: 1; min-width: 0; font-size: 10px; letter-spacing: 1.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #sheet .crumbs button { all: unset; cursor: pointer; color: rgba(255, 255, 255, 0.5); }
+        #sheet .crumbs button:hover { color: #FFE600; }
+        #sheet .crumbs span { color: rgb(var(--card-rgb, 255, 230, 0)); font-weight: 700; }
+        #sheet .crumbs i { font-style: normal; margin: 0 6px; color: rgba(255, 255, 255, 0.25); }
+        #sheet .sheet-x { all: unset; cursor: pointer; color: rgba(255, 255, 255, 0.6); font-size: 17px; line-height: 1; padding: 2px 6px; }
+        #sheet .sheet-x:hover { color: #FFE600; }
+        #sheet .sheet-open {
+            display: block; margin: 12px 12px 6px; padding: 8px 10px; text-decoration: none;
+            border: 1px solid rgba(var(--card-rgb, 255, 230, 0), 0.55);
+            background: rgba(var(--card-rgb, 255, 230, 0), 0.13);
+        }
+        #sheet .sheet-open:hover { background: rgba(var(--card-rgb, 255, 230, 0), 0.26); }
+        #sheet .sheet-open b { display: block; color: #fff; font-size: 11px; letter-spacing: 1.4px; }
+        #sheet .sheet-open span { display: block; margin-top: 4px; color: rgba(255, 255, 255, 0.58); font-size: 10px; line-height: 1.45; }
+        #sheet .sheet-note { margin: 10px 12px 2px; font-size: 10px; letter-spacing: 1px; color: rgba(255, 255, 255, 0.42); }
+        #sheet ul { list-style: none; margin-top: 4px; }
+        #sheet li a { display: block; padding: 6px 12px; text-decoration: none; }
+        #sheet li.d1 a { padding-left: 22px; }
+        #sheet li.d2 a { padding-left: 32px; }
+        #sheet li a b { display: block; color: rgba(255, 255, 255, 0.86); font-size: 10.5px; letter-spacing: 1.2px; }
+        #sheet li a span {
+            display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.42); font-size: 10px; line-height: 1.4;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        #sheet li a:hover { background: rgba(var(--card-rgb, 255, 230, 0), 0.12); box-shadow: inset 2px 0 0 rgb(var(--card-rgb, 255, 230, 0)); }
+        #sheet li a:hover b { color: #fff; }
+        #sheet li.grp button {
+            all: unset; box-sizing: border-box; display: flex; width: calc(100% - 24px); margin: 14px 12px 2px; padding-bottom: 4px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.14); cursor: pointer;
+            color: rgba(255, 255, 255, 0.45); font-size: 10px; letter-spacing: 2.4px;
+        }
+        #sheet li.grp button:hover { color: #FFE600; }
+        #sheet li.grp em { margin-left: auto; font-style: normal; color: rgb(var(--card-rgb, 255, 230, 0)); }
+        body.unfolded #boot-hint { opacity: 0; transition: opacity 0.3s; }
+        @media (max-width: 699px) {
+            #sheet {
+                left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 40vh;
+                border-left: 1px solid rgba(var(--card-rgb, 255, 230, 0), 0.32);
+                border-top: 3px solid rgb(var(--card-rgb, 255, 230, 0));
+            }
+            #sheet li a { padding-top: 8px; padding-bottom: 8px; }
+        }
+
         @media (max-width: 900px) {
             #boot-hint { white-space: normal; max-width: 60vw; }
             #live-readout { font-size: 9px; letter-spacing: 1px; }
@@ -380,7 +463,8 @@
 
     <div id="scale-bar"><div id="scale-line"></div><span id="scale-len">50 µm</span></div>
     <div id="live-readout"></div>
-    <div id="boot-hint">CLICK A CELL TO SEED &middot; HOLD TO KEEP SEEDING &middot; DRAG TO PAN &middot; SCROLL TO ZOOM &middot; CLICK A LABEL TO OPEN IT &middot; DOUBLE-CLICK THE SLIDE TO RESET</div>
+    <div id="boot-hint">CLICK A PROJECT TO UNFOLD IT &middot; CLICK A LABEL TO OPEN IT &middot; DRAG TO PAN &middot; SCROLL TO ZOOM &middot; HOLD A CELL TO FEED IT &middot; ESC GOES BACK</div>
+    <aside id="sheet" hidden aria-label="Pages in this project"></aside>
 
     <div id="find">
         <button id="find-tog" aria-label="Find a page" aria-expanded="false" aria-controls="find-res">/</button>
@@ -394,154 +478,156 @@
     <nav id="site-index" aria-label="All pages">
         <div class="index-body"><h1>iori.me &mdash; full index</h1>
             <!-- NAV:BEGIN (generated by site.py — do not edit by hand) -->
-            <h2>artist</h2>
+            <h2>iris engine</h2>
             <ul>
-                <li><a href="https://3die.fr/crow_archduke.html">crow_archduke — The Cathedral</a></li>
-                <li><a href="https://3die.fr/jachym.html">jáchym — 3DIE Artist</a></li>
-                <li><a href="https://3die.fr/moises.html">moises — Photo Journal</a></li>
+                <li><a href="iris-engine/">Iris Engine — Photoreal Procedural Iris</a></li>
+                <li><a href="meta-iris.html">Procedural Iris — Alien</a></li>
+                <li><a href="iris.html">Procedural Iris</a></li>
             </ul>
-            <h2>automata</h2>
+            <h2>papers</h2>
             <ul>
-                <li><a href="civilisation-builder.html">Civilisation Builder — Reaction-Diffusion</a></li>
-                <li><a href="ember-engine.html">Ember Engine — Cellular Automata Fire</a></li>
-                <li><a href="flame-simulation.html">Satisfying Fire Simulator</a></li>
-                <li><a href="flame.html">2D Fire Simulator</a></li>
-                <li><a href="game-of-life.html">Game of Life — ASCII Edition</a></li>
-                <li><a href="liquid-automata.html">Frost — Generative Crystal Engine</a></li>
-                <li><a href="mycelium.html">Mycelium Engine — Cellular Automata</a></li>
-                <li><a href="webgl.html">WEBGL Sandbox</a></li>
+                <li><a href="https://3die.fr/papers/">Papers — iori</a></li>
+                <li><a href="https://3die.fr/fractals.html">Fractal Optimization Through a Procedural Lens</a></li>
+                <li><a href="https://3die.fr/metafractal.html">Metafractal: The Space of Fractals Is Fractal</a></li>
+                <li><a href="https://3die.fr/radiance-fields.html">Radiance Fields: Elements and Morphs</a></li>
+                <li><a href="https://3die.fr/silviculture.html">Synthetic Silviculture: Growing a Forest, Forming a World</a></li>
+                <li><a href="https://3die.fr/drawing-an-iris.html">Drawing an Iris: An Automaton for Any Rendering</a></li>
+                <li><a href="lambda_cognition.html">Lambda Cognition &amp; The TIH Framework</a></li>
             </ul>
-            <h2>client</h2>
+            <h2>fractal engine</h2>
             <ul>
-                <li><a href="https://3die.fr/metyou.html">MetYou.ai — Design Engineering Case Study</a></li>
-                <li><a href="https://3die.fr/univerzum.html">ZŠ Univerzum — School Website by 3DIE</a></li>
-                <li><a href="https://3die.fr/websites.html">Client Websites — 3DIE</a></li>
+                <li><a href="fractal-engine/">Fractal Engine — Procedural Fractal Designer</a></li>
+                <li><a href="mirrorbrot.html">Mirrorbrot — Mirror-Fold Deep Zoom</a></li>
+                <li><a href="fractal-dimension.html">N-Dimensional Viewer</a></li>
+                <li><a href="fractal-engine/paper.html">The Fractal Engine, Tool by Tool</a></li>
+                <li><a href="mandelbrot-gs.html">Image-GS Nebulabrot</a></li>
+                <li><a href="mirrorbrot-16k.html">Mirrorbrot — 16K Deep Edition</a></li>
             </ul>
-            <h2>dimensions</h2>
+            <h3>dispheres</h3>
             <ul>
-                <li><a href="4cube.html">Binary-Pure Tesseract — Interactive 4D Projection</a></li>
-                <li><a href="4cube_volume.html">4D Tesseract Slicer — Volume Edition</a></li>
-            </ul>
-            <h2>dispheres</h2>
-            <ul>
+                <li><a href="disphere.html">Disphere</a></li>
                 <li><a href="disphere-inverse.html">Disphere Inverse</a></li>
                 <li><a href="disphere-ray.html">Disphere Ray</a></li>
                 <li><a href="disphere-symmetry.html">Disphere Symmetry</a></li>
-                <li><a href="disphere.html">Disphere</a></li>
             </ul>
-            <h2>essay</h2>
+            <h3>4d</h3>
             <ul>
-                <li><a href="lambda_cognition.html">Lambda Cognition &amp; The TIH Framework</a></li>
+                <li><a href="4cube_volume.html">4D Tesseract Slicer — Volume Edition</a></li>
+                <li><a href="4cube.html">Binary-Pure Tesseract — Interactive 4D Projection</a></li>
             </ul>
-            <h2>experiment</h2>
-            <ul>
-                <li><a href="lili.html">lili — Animated Portrait Study</a></li>
-                <li><a href="socci.html">Socci Project — Generative Island</a></li>
-            </ul>
-            <h2>eyes</h2>
-            <ul>
-                <li><a href="iris.html">Procedural Iris</a></li>
-                <li><a href="meta-iris.html">Procedural Iris — Alien</a></li>
-                <li><a href="iris-engine/">Iris Engine — Photoreal Procedural Iris</a></li>
-            </ul>
-            <h2>flames</h2>
+            <h2>flame strains</h2>
             <ul>
                 <li><a href="flame-strains.html">Flame Strains — Automata Burning in a Volumetric Flame</a></li>
-                <li><a href="lighter-flame.html">Lighter Flame Engine</a></li>
+                <li><a href="flame-simulation.html">Satisfying Fire Simulator</a></li>
                 <li><a href="procedural-flame.html">WebGL Volumetric Flame</a></li>
-                <li><a href="voxel-flame.html">Voxel Flame — Single-Cell Fire Automaton</a></li>
+                <li><a href="flame.html">2D Fire Simulator</a></li>
                 <li><a href="voxel-flames-3d.html">Voxel Flames 3D — Adaptive Volumetric Fire</a></li>
+                <li><a href="lighter-flame.html">Lighter Flame Engine</a></li>
+                <li><a href="voxel-flame.html">Voxel Flame — Single-Cell Fire Automaton</a></li>
                 <li><a href="voxel-flames.html">Voxel Flames — Two Crossed Slices</a></li>
             </ul>
-            <h2>fluids</h2>
+            <h3>automata</h3>
             <ul>
+                <li><a href="civilisation-builder.html">Civilisation Builder — Reaction-Diffusion</a></li>
+                <li><a href="ember-engine.html">Ember Engine — Cellular Automata Fire</a></li>
+                <li><a href="liquid-automata.html">Frost — Generative Crystal Engine</a></li>
+                <li><a href="game-of-life.html">Game of Life — ASCII Edition</a></li>
+                <li><a href="mycelium.html">Mycelium Engine — Cellular Automata</a></li>
+                <li><a href="webgl.html">WEBGL Sandbox</a></li>
+            </ul>
+            <h3>fluids</h3>
+            <ul>
+                <li><a href="fluid.html">Toroidal Fluid Simulation</a></li>
                 <li><a href="bismuth-fluid.html">Bismuth Crystal Fluid</a></li>
                 <li><a href="bubbles.html">Iridescent Bubbles</a></li>
                 <li><a href="diffusion-fluid.html">Diffusion Fluid</a></li>
-                <li><a href="fluid.html">Toroidal Fluid Simulation</a></li>
             </ul>
-            <h2>fractals</h2>
+            <h2>lab</h2>
+            <h3>organisms</h3>
             <ul>
-                <li><a href="https://3die.fr/drawing-an-iris.html">Drawing an Iris: An Automaton for Any Rendering</a></li>
-                <li><a href="fractal-dimension.html">N-Dimensional Viewer</a></li>
-                <li><a href="fractal-engine/">Fractal Engine — Procedural Fractal Designer</a></li>
-                <li><a href="fractal-engine/paper.html">The Fractal Engine, Tool by Tool</a></li>
-                <li><a href="https://3die.fr/fractals.html">Fractal Optimization Through a Procedural Lens</a></li>
-                <li><a href="mandelbrot-gs.html">Image-GS Nebulabrot</a></li>
-                <li><a href="https://3die.fr/metafractal.html">Metafractal: The Space of Fractals Is Fractal</a></li>
-                <li><a href="mirrorbrot-16k.html">Mirrorbrot — 16K Deep Edition</a></li>
-                <li><a href="mirrorbrot.html">Mirrorbrot — Mirror-Fold Deep Zoom</a></li>
-                <li><a href="https://3die.fr/radiance-fields.html">Radiance Fields: Elements and Morphs</a></li>
-                <li><a href="https://3die.fr/silviculture.html">Synthetic Silviculture: Growing a Forest, Forming a World</a></li>
+                <li><a href="petri/">Petri — Slime Mold and Colony Growth Engine</a></li>
+                <li><a href="crystalize.html">Cryo-Genesis v5.3 — Macro Studio</a></li>
+                <li><a href="slime-mold.html">Procedural Physarum Simulation</a></li>
+                <li><a href="dandelion-cycle.html">Organic Dandelion Journey</a></li>
+                <li><a href="fungal-growth.html">SDF Jelly Fungus Timelapse</a></li>
             </ul>
-            <h2>game</h2>
-            <ul>
-                <li><a href="https://3die.fr/blackjach/">blackjach — Art History Flashcard Game</a></li>
-                <li><a href="https://3die.fr/darkwood.html">Unction — Darkwood Game</a></li>
-                <li><a href="https://3die.fr/game.html">RPG Tennis — 3DIE Game</a></li>
-                <li><a href="https://3die.fr/game_multiplayer.html">RPG Tennis Multiplayer — 3DIE Game</a></li>
-                <li><a href="https://3die.fr/pi.html">Learn PI by Heart — Minimal Trainer</a></li>
-                <li><a href="https://3die.fr/poster.html">Gyro Labyrinth — Optimized</a></li>
-                <li><a href="https://3die.fr/sudoku.html">SUDOKU Minimal</a></li>
-                <li><a href="https://3die.fr/tboi2.html">TBOI: Repentance+ Advanced Ballistics</a></li>
-                <li><a href="https://3die.fr/tomasek.html">3D Gyroscope Dice Roller</a></li>
-            </ul>
-            <h2>gravity</h2>
+            <h3>gravity</h3>
             <ul>
                 <li><a href="death.html">death.sh</a></li>
                 <li><a href="orbitals.html">Hydrogen Orbitals — Immersive Edition</a></li>
+                <li><a href="universe.html">Cyclic Universe — Spacetime Distortion</a></li>
                 <li><a href="three-body-shaded.html">3-Body Gravity — Phantom Edition</a></li>
                 <li><a href="three-body.html">3-Body Gravity Simulation — Enhanced</a></li>
                 <li><a href="two-body.html">2-Body Gravity Simulation</a></li>
-                <li><a href="universe.html">Cyclic Universe — Spacetime Distortion</a></li>
             </ul>
-            <h2>hub</h2>
-            <ul>
-                <li><a href="portfolio.html">3DIE — Portfolio: Artists &amp; Experiments</a></li>
-                <li><a href="web.html">iori — Node Web: Interactive Site Map</a></li>
-                <li><a href="web3d.html">iori — 3D Node Web: Gravity &amp; Orbits</a></li>
-            </ul>
-            <h2>materials</h2>
+            <h3>materials</h3>
             <ul>
                 <li><a href="aquarium.html">Pixel Art SDF Aquarium</a></li>
+                <li><a href="nasal-wave.html">Nasal Wave Engine</a></li>
                 <li><a href="cracks-aberration.html">Shattered LCD — Hyper-Intricate</a></li>
                 <li><a href="cracks.html">Grayscale Shatter Simulator</a></li>
                 <li><a href="dither-types.html">Procedural Dither Comparison Grid</a></li>
                 <li><a href="maska.html">Face Landmarker WebGL</a></li>
                 <li><a href="multiOS.html">Multi-OS VJ Studio Environment</a></li>
-                <li><a href="nasal-wave.html">Nasal Wave Engine</a></li>
                 <li><a href="sigmoid-helix.html">Kinetic Sigmoid Helix — Terminal Edition</a></li>
-                <li><a href="https://3die.fr/start.html">Start — GPU Flocking Birds</a></li>
                 <li><a href="watercolor.html">Realistic Ink Water Engine</a></li>
             </ul>
-            <h2>organisms</h2>
+            <h3>studies</h3>
             <ul>
-                <li><a href="crystalize.html">Cryo-Genesis v5.3 — Macro Studio</a></li>
-                <li><a href="dandelion-cycle.html">Organic Dandelion Journey</a></li>
-                <li><a href="fungal-growth.html">SDF Jelly Fungus Timelapse</a></li>
-                <li><a href="petri/">Petri — Slime Mold and Colony Growth Engine</a></li>
-                <li><a href="slime-mold.html">Procedural Physarum Simulation</a></li>
-            </ul>
-            <h2>site</h2>
-            <ul>
-                <li><a href="https://3die.fr/indent.html">3DIE.FR — Alternate Gateway</a></li>
-                <li><a href="https://3die.fr/">3DIE — Design, Art &amp; Technologies Label</a></li>
-                <li><a href="https://3die.fr/info.html">About &amp; Contact — 3DIE</a></li>
+                <li><a href="socci.html">Socci Project — Generative Island</a></li>
                 <li><a href="iori.html">iori — Interactive 3D Splat Showcase</a></li>
-                <li><a href="https://3die.fr/music.html">Music — 3DIE Label</a></li>
-                <li><a href="https://3die.fr/shop.html">3DIE Shop — 3D Models &amp; Printed Objects</a></li>
-                <li><a href="umprum.html">iori — Linktree &amp; Selected Works</a></li>
+                <li><a href="lili.html">lili — Animated Portrait Study</a></li>
             </ul>
-            <h2>tools</h2>
-            <ul>
-                <li><a href="https://3die.fr/audio/">Audio Tools — Eight Instruments for iPhone and iPad</a></li>
-                <li><a href="moshine/">MOSHINE — Datamosh Editor</a></li>
-            </ul>
-            <h2>voxels</h2>
+            <h3>voxels</h3>
             <ul>
                 <li><a href="voxel-sandbox.html">WebGPU Interactive Voxel Sandbox</a></li>
                 <li><a href="voxel-scale-less.html">WebGPU PSVO Voxel Engine</a></li>
                 <li><a href="voxel-terrain.html">WebGPU Voxel Terrain</a></li>
+            </ul>
+            <h2>3die</h2>
+            <ul>
+                <li><a href="https://3die.fr/">3DIE — Design, Art &amp; Technologies Label</a></li>
+                <li><a href="https://3die.fr/start.html">Start — GPU Flocking Birds</a></li>
+                <li><a href="https://3die.fr/info.html">About &amp; Contact — 3DIE</a></li>
+                <li><a href="https://3die.fr/shop.html">3DIE Shop — 3D Models &amp; Printed Objects</a></li>
+                <li><a href="https://3die.fr/indent.html">3DIE.FR — Alternate Gateway</a></li>
+                <li><a href="https://3die.fr/music.html">Music — 3DIE Label</a></li>
+            </ul>
+            <h3>maps</h3>
+            <ul>
+                <li><a href="portfolio.html">3DIE — Portfolio: Artists &amp; Experiments</a></li>
+                <li><a href="umprum.html">iori — Linktree &amp; Selected Works</a></li>
+                <li><a href="web.html">iori — Node Web: Interactive Site Map</a></li>
+                <li><a href="web3d.html">iori — 3D Node Web: Gravity &amp; Orbits</a></li>
+            </ul>
+            <h3>games</h3>
+            <ul>
+                <li><a href="https://3die.fr/blackjach/">blackjach — Art History Flashcard Game</a></li>
+                <li><a href="https://3die.fr/pi.html">Learn PI by Heart — Minimal Trainer</a></li>
+                <li><a href="https://3die.fr/game_multiplayer.html">RPG Tennis Multiplayer — 3DIE Game</a></li>
+                <li><a href="https://3die.fr/poster.html">Gyro Labyrinth — Optimized</a></li>
+                <li><a href="https://3die.fr/sudoku.html">SUDOKU Minimal</a></li>
+                <li><a href="https://3die.fr/game.html">RPG Tennis — 3DIE Game</a></li>
+                <li><a href="https://3die.fr/tomasek.html">3D Gyroscope Dice Roller</a></li>
+                <li><a href="https://3die.fr/darkwood.html">Unction — Darkwood Game</a></li>
+                <li><a href="https://3die.fr/tboi2.html">TBOI: Repentance+ Advanced Ballistics</a></li>
+            </ul>
+            <h3>tools</h3>
+            <ul>
+                <li><a href="https://3die.fr/audio/">Audio Tools — Eight Instruments for iPhone and iPad</a></li>
+                <li><a href="moshine/">MOSHINE — Datamosh Editor</a></li>
+            </ul>
+            <h3>artists</h3>
+            <ul>
+                <li><a href="https://3die.fr/moises.html">moises — Photo Journal</a></li>
+                <li><a href="https://3die.fr/crow_archduke.html">crow_archduke — The Cathedral</a></li>
+                <li><a href="https://3die.fr/jachym.html">jáchym — 3DIE Artist</a></li>
+            </ul>
+            <h3>clients</h3>
+            <ul>
+                <li><a href="https://3die.fr/websites.html">Client Websites — 3DIE</a></li>
+                <li><a href="https://3die.fr/metyou.html">MetYou.ai — Design Engineering Case Study</a></li>
+                <li><a href="https://3die.fr/univerzum.html">ZŠ Univerzum — School Website by 3DIE</a></li>
             </ul>
             <!-- NAV:END --></div>
     </nav>
@@ -566,22 +652,10 @@
    ===================================================================== */
 
 const SELF = 'iori_INDEX.html';       // the page you are on: no cell for it
-const NUCLEUS = 'index.html';
-// the three oldest cells after the nucleus, birthed in this order
-const PRIMORDIAL = ['fractals.html', 'meta-iris.html', 'flame-simulation.html'];
-const BRANCH_LABEL = 'portfolio.html';  // the label/site lineage
 
-// which categories descend from which primordial cell
-const LINEAGES = {
-  'fractals.html':         ['fractals', 'dispheres', 'dimensions', 'essay'],
-  'meta-iris.html':        ['eyes', 'materials', 'voxels', 'organisms', 'gravity', 'experiment'],
-  'flame-simulation.html': ['flames', 'fluids', 'automata'],
-  'portfolio.html':        ['hub', 'site', 'game', 'artist', 'client'],
-};
-
-// hand-authored semantic edges, carried over from the old node web. These are
-// drawn as secondary bonds on top of the structural tree -- they are what makes
-// the map navigable by meaning rather than only by category.
+// hand-authored semantic edges, carried over from the old node web. They are
+// drawn as secondary bonds on top of the structural tree, faint until you point
+// at or unfold one of their ends -- then they are the way across territories.
 const CURATED = [
   ['fractals.html', 'webgl.html'], ['orbitals.html', 'webgl.html'],
   ['iris.html', 'meta-iris.html'], ['meta-iris.html', 'iris-engine/index.html'],
@@ -613,154 +687,202 @@ const CURATED = [
   ['websites.html', 'metyou.html'], ['metyou.html', 'univerzum.html'],
   ['websites.html', 'univerzum.html'], ['index.html', 'info.html'],
   ['index.html', 'shop.html'], ['shop.html', 'info.html'], ['index.html', 'indent.html'],
+  // the main projects and the papers that describe them
+  ['drawing-an-iris.html', 'iris-engine/index.html'], ['fractal-engine/paper.html', 'papers/index.html'],
+  ['metafractal.html', 'fractal-engine/index.html'], ['radiance-fields.html', 'fractal-engine/index.html'],
+  ['flame-strains.html', 'petri/index.html'], ['fractals.html', 'silviculture.html'],
+  ['index.html', 'portfolio.html'],
 ];
 
-// the tree, and the layout targets each node springs toward
-let NODES = new Map();          // slug -> node
+/* ---------- the map ----------
+   site.py resolves the registry's map block into a tree and ships it in
+   pages.json: IORI at the centre, the main projects around it (Iris Engine,
+   Papers, Fractal Engine, Flame Strains, 3DIE), LAB further out for the older
+   experiments. Each territory holds its own pages and one group cell per
+   further category. Siblings arrive most visited first. */
+let NODES = new Map();          // key -> node (a page's key is its slug)
 let ROOT = null;
 let CROSS = [];                 // curated edges that survived the page filter
+let TERR = new Map();           // territory key -> { key, label, hue, outer, node }
 let structureReady = false;
 
-const RAD = [0, 0.80, 1.75, 2.62];   // ring radius by depth
+// ring radius by depth: the main ring, and the outer one LAB sits on
+const RAD = [0, 0.86, 1.78, 2.64];
+const RAD_OUTER = [0, 1.58, 2.34, 3.08];
 const R_BY_DEPTH = [0.20, 0.145, 0.108, 0.082];
 
 function labelFor(slug) {
   // an app in its own folder is named by the folder: audio/index.html -> AUDIO
-  return slug.replace(/\/index\.html$/, '').replace('.html', '').replace(/[-_]/g, '_').toUpperCase();
+  return slug.replace(/\/index\.html$/, '').replace('.html', '').replace(/[-_]/g, ' ');
 }
 
 const FALLBACK_PAGES = [
-  { slug: 'index.html', category: 'site', title: '3DIE' },
-  { slug: 'portfolio.html', category: 'hub', title: 'portfolio' },
-  { slug: 'fractals.html', category: 'fractals', title: 'fractals' },
-  { slug: 'meta-iris.html', category: 'fractals', title: 'meta-iris' },
-  { slug: 'flame-simulation.html', category: 'automata', title: 'flame simulation' },
-  { slug: 'web.html', category: 'hub', title: 'node web' },
-  { slug: 'info.html', category: 'site', title: 'info' },
+  { slug: 'index.html', category: 'site', title: '3DIE', label: '3DIE' },
+  { slug: 'iris-engine/index.html', category: 'eyes', title: 'Iris Engine', label: 'Iris Engine' },
+  { slug: 'flame-strains.html', category: 'flames', title: 'Flame Strains', label: 'Flame Strains' },
+  { slug: 'fractal-engine/index.html', category: 'fractals', title: 'Fractal Engine', label: 'Fractal Engine' },
+  { slug: 'portfolio.html', category: 'hub', title: 'Portfolio', label: 'Portfolio' },
 ];
+const FALLBACK_MAP = {
+  centre: 'IORI', start: 90,
+  territories: [
+    { key: 'iris', label: 'IRIS ENGINE', hue: 288, head: 'iris-engine/index.html', pages: [], groups: [] },
+    { key: 'fractal', label: 'FRACTAL ENGINE', hue: 188, head: 'fractal-engine/index.html', pages: [], groups: [] },
+    { key: 'flame', label: 'FLAME STRAINS', hue: 24, head: 'flame-strains.html', pages: [], groups: [] },
+    { key: '3die', label: '3DIE', hue: 58, head: 'index.html', pages: [{ slug: 'portfolio.html' }], groups: [] },
+  ],
+};
 
-function buildStructure(pages) {
+function buildStructure(pages, map) {
   pages = pages.filter((p) => p.slug !== SELF);
   const bySlug = new Map(pages.map((p) => [p.slug, p]));
+  map = map && map.territories ? map : FALLBACK_MAP;
+  const views = map.views || {};
+  // the busiest pages are drawn a little larger: where visitors go shows
+  const heft = (slug) => 0.86 + 0.34 * Math.min(1, Math.log1p(views[slug] || 0) / Math.log1p(60));
 
-  const mk = (slug, depth) => {
-    const p = bySlug.get(slug);
+  const mk = (key, depth, o) => {
+    const p = o.slug ? bySlug.get(o.slug) : null;
     const n = {
-      slug, depth,
-      title: p ? p.title : labelFor(slug),
-      category: p ? p.category : 'site',
+      key, slug: p ? p.slug : null, depth, kind: o.kind,
+      terr: o.terr || null,
+      title: p ? p.title : o.label,
+      category: p ? p.category : '',
       description: p ? p.description || '' : '',
       type: p ? p.type || '' : '',
       domain: p ? p.domain || '' : '',
       // canonical URL from the registry: pages that live on 3die.fr navigate
       // straight there instead of bouncing through the cross-domain 301
       url: (p && p.url && p.domain && p.domain !== 'iori.me') ? p.url : null,
-      label: labelFor(slug),
+      label: (o.label || (p && p.label) || labelFor(o.slug || key)).toUpperCase(),
       children: [], parent: null, angle: 0, tx: 0, ty: 0,
-      radius: R_BY_DEPTH[Math.min(depth, 3)],
+      radius: o.radius ?? R_BY_DEPTH[Math.min(depth, 3)] * (p ? heft(p.slug) : 1),
+      views: p ? views[p.slug] || 0 : 0,
     };
-    NODES.set(slug, n);
+    NODES.set(key, n);
     return n;
   };
   const link = (parent, child) => { child.parent = parent; parent.children.push(child); };
 
-  ROOT = mk(NUCLEUS, 0);
+  ROOT = mk('@centre', 0, { kind: 'nucleus', label: map.centre || 'IORI' });
 
-  // curated degree, used to pick the most connected page as each category anchor
-  const deg = new Map();
-  for (const [a, b] of CURATED) {
-    if (!bySlug.has(a) || !bySlug.has(b)) continue;
-    deg.set(a, (deg.get(a) || 0) + 1);
-    deg.set(b, (deg.get(b) || 0) + 1);
-  }
-
-  const branchSlugs = [...PRIMORDIAL, BRANCH_LABEL];
-  const taken = new Set([NUCLEUS, ...branchSlugs]);
-  const byCat = new Map();
-  for (const p of pages) {
-    if (taken.has(p.slug)) continue;
-    if (!byCat.has(p.category)) byCat.set(p.category, []);
-    byCat.get(p.category).push(p);
-  }
-
-  const claimed = new Set();
-  for (const branch of branchSlugs) {
-    if (!bySlug.has(branch)) continue;
-    const bn = mk(branch, 1);
-    link(ROOT, bn);
-    for (const cat of LINEAGES[branch] || []) {
-      const members = (byCat.get(cat) || []).filter((p) => !claimed.has(p.slug));
-      if (!members.length) continue;
-      members.forEach((p) => claimed.add(p.slug));
-      members.sort((a, b) => (deg.get(b.slug) || 0) - (deg.get(a.slug) || 0)
-                          || a.slug.localeCompare(b.slug));
-      const anchor = mk(members[0].slug, 2);
-      link(bn, anchor);
-      for (const p of members.slice(1).sort((a, b) => a.slug.localeCompare(b.slug))) {
-        link(anchor, mk(p.slug, 3));
-      }
+  const placed = new Set();
+  const addPage = (parent, entry, terr) => {
+    if (!bySlug.has(entry.slug) || placed.has(entry.slug)) return;
+    placed.add(entry.slug);
+    const n = mk(entry.slug, parent.depth + 1, { slug: entry.slug, kind: 'page', terr });
+    link(parent, n);
+    for (const ch of entry.children || []) addPage(n, ch, terr);
+  };
+  for (const t of map.territories) {
+    const head = t.head && bySlug.has(t.head)
+      ? mk(t.head, 1, { slug: t.head, kind: 'head', terr: t.key, label: t.label, radius: t.outer ? 0.13 : 0.172 })
+      : mk('terr:' + t.key, 1, { kind: 'head', terr: t.key, label: t.label, radius: t.outer ? 0.13 : 0.172 });
+    if (head.slug) placed.add(head.slug);
+    head.outer = !!t.outer;
+    head.series = !!t.series;     // a numbered series fans out in order, not centre-out
+    link(ROOT, head);
+    TERR.set(t.key, { key: t.key, label: t.label, hue: t.hue ?? 210, outer: !!t.outer, node: head });
+    for (const e of t.pages || []) addPage(head, e, t.key);
+    for (const g of t.groups || []) {
+      const gn = mk('group:' + g.key, 2, { kind: 'group', terr: t.key, label: g.label, radius: 0.104 });
+      link(head, gn);
+      for (const e of g.children || []) addPage(gn, e, t.key);
+      if (!gn.children.length) { head.children.pop(); NODES.delete(gn.key); }
     }
   }
-  // anything whose category wasn't mapped still gets a home, so no page is lost
-  const orphans = pages.filter((p) => !claimed.has(p.slug) && !taken.has(p.slug));
-  if (orphans.length) {
-    const host = NODES.get(BRANCH_LABEL) || ROOT;
-    for (const p of orphans) link(host, mk(p.slug, host.depth + 1));
-  }
+  // a page the map does not know (offline, or pages.json older than the map)
+  // still gets a cell: the last territory takes it
+  const last = ROOT.children[ROOT.children.length - 1];
+  for (const p of pages) if (!placed.has(p.slug) && last) addPage(last, { slug: p.slug }, last.terr);
 
   CROSS = CURATED.filter(([a, b]) => NODES.has(a) && NODES.has(b) && a !== b);
 
-  /* radial dendrogram inside each lineage's fixed sector: every leaf gets an
-     equal slice of its sector, every parent centres over its children. The
-     path from any page back to the nucleus stays a straight run inward. */
+  /* Each territory owns a fixed slice of the compass, sized by how many pages
+     it holds but never narrower than MIN_SLICE, so the five main projects sit
+     around IORI as equals. Inside its slice a territory is a radial
+     dendrogram: every leaf gets an equal share, every parent centres over its
+     children, and siblings are laid centre-out -- the most visited on the
+     territory's axis, the rest alternating outward. */
   const DEG = Math.PI / 180;
+  const MIN_SLICE = 42, GAP = 3;
   const leavesOf = (n) => n.children.length ? n.children.reduce((k, c) => k + leavesOf(c), 0) : 1;
+  const heads = ROOT.children;
+  const want = heads.map((h) => Math.max(1, leavesOf(h)));
+  const width = new Array(heads.length).fill(0);
+  let free = 360 - GAP * heads.length, open = heads.map((_, i) => i);
+  // proportional, with a floor: whatever the floor takes comes out of the rest
+  for (let pass = 0; pass < heads.length; pass++) {
+    const sum = open.reduce((s, i) => s + want[i], 0);
+    const small = open.filter((i) => (free * want[i]) / sum < MIN_SLICE);
+    if (!small.length) { for (const i of open) width[i] = (free * want[i]) / sum; break; }
+    for (const i of small) { width[i] = MIN_SLICE; free -= MIN_SLICE; }
+    open = open.filter((i) => !small.includes(i));
+    if (!open.length) break;
+  }
+  const centreOut = (arr) => {
+    const out = [];
+    arr.forEach((x, i) => (i % 2 ? out.push(x) : out.unshift(x)));
+    return out;
+  };
   const setTarget = (n, r) => {
     // a touch of jitter so the ring doesn't read as a machine-drawn circle
-    const j = Math.sin(n.angle * 12.7 + n.depth * 2.1) * 0.045;
+    const j = n.depth >= 2 ? Math.sin(n.angle * 12.7 + n.depth * 2.1) * 0.045 : 0;
     n.tx = Math.cos(n.angle) * (r + j);
     n.ty = Math.sin(n.angle) * (r + j);
   };
   ROOT.angle = 0; ROOT.tx = 0; ROOT.ty = 0;
-  const free = ROOT.children.filter((b) => !LINEAGE_SECTOR[b.slug]);
-  ROOT.children.forEach((branch) => {
-    // a lineage nobody gave a sector (offline fallback, a renamed root) shares
-    // out whatever the fixed four leave: there is none today
-    const sec = LINEAGE_SECTOR[branch.slug] ||
-      { center: 360 * (free.indexOf(branch) + 0.5) / free.length, width: 360 / (free.length * 4) };
-    const n = Math.max(1, leavesOf(branch));
+  // the first territory is centred on map.start; the rest follow counter-clockwise
+  let edge = (map.start ?? 90) - width[0] / 2 - GAP / 2;
+  heads.forEach((head, hi) => {
+    const sec = { center: edge + GAP / 2 + width[hi] / 2, width: width[hi] };
+    edge += width[hi] + GAP;
+    head.sector = sec;
+    const rad = head.outer ? RAD_OUTER : RAD;
+    const n = Math.max(1, leavesOf(head));
     const step = (sec.width * DEG) / n;
     // the outer ring staggers in and out once its leaves get closer than a
-    // cell's width, instead of letting the lineage spill into its neighbour
-    const crowded = step * RAD[3] < 0.21;
+    // cell's width, instead of letting the territory spill into its neighbour
+    const crowded = step * rad[3] < 0.21;
     let cursor = 0;
     (function place(node) {
-      node.lineage = branch.slug;
-      if (!node.children.length) {
+      node.lineage = head.terr;
+      // children stay in visit order (it is also the order they are born in);
+      // only the placement is centre-out
+      const kids = head.series ? node.children : centreOut(node.children);
+      if (!kids.length) {
         node.angle = (sec.center - sec.width / 2) * DEG + (cursor + 0.5) * step;
         node.stagger = crowded && node.depth >= 3 && (cursor & 1) ? 0.34 : 0;
         cursor++;
       } else {
-        node.children.forEach(place);
-        const a = node.children.map((c) => c.angle);
+        kids.forEach(place);
+        const a = kids.map((c) => c.angle);
         node.angle = (Math.min(...a) + Math.max(...a)) / 2;
       }
-      setTarget(node, RAD[Math.min(node.depth, 3)] + (node.stagger || 0));
-    })(branch);
+      if (node === head) node.angle = sec.center * DEG;
+      setTarget(node, rad[Math.min(node.depth, 3)] + (node.stagger || 0));
+    })(head);
   });
 
   structureReady = true;
   return ROOT;
 }
 
+// every node under (and including) n
+function subtree(n, out = []) {
+  out.push(n);
+  for (const c of n.children) if (!c.grown) subtree(c, out);
+  return out;
+}
+
 async function loadStructure() {
-  let pages = FALLBACK_PAGES;
+  let pages = FALLBACK_PAGES, map = null;
   try {
     const res = await fetch('pages.json', { cache: 'no-store' });
     const data = await res.json();
-    if (data && Array.isArray(data.pages) && data.pages.length) pages = data.pages;
+    if (data && Array.isArray(data.pages) && data.pages.length) { pages = data.pages; map = data.map; }
   } catch (e) { /* offline: the fallback keeps the piece alive */ }
-  buildStructure(pages);
+  buildStructure(pages, map);
   buildFindIndex();
   buildCrawlableNav(pages);
 }
@@ -770,43 +892,23 @@ async function loadStructure() {
 const MAX_RENDER = 700;          // hard ceiling on instances drawn per frame
 const MICROBE_CAP = 58;          // carrying capacity for the mortal population
 
-/* Each lineage owns a fixed slice of the compass, so a direction always means
-   the same environment: fractals up-right, the eyes and materials up-left,
-   flames and fluids down-left, the label and its sites down-right. The old
-   layout split the whole circle evenly between all the leaves, so one new page
-   anywhere rotated every lineage and the map never sat the same way twice.
-   Now a new page only re-spaces its own siblings. Widths carry headroom for
-   growth; a lineage that outgrows its slice staggers its outer ring. Degrees,
-   counter-clockwise from east, world y up. */
-const LINEAGE_SECTOR = {
-  'fractals.html':         { center: 30,  width: 72 },
-  'meta-iris.html':        { center: 128, width: 116 },
-  'flame-simulation.html': { center: 220, width: 72 },
-  'portfolio.html':        { center: 310, width: 100 },
-};
-
 /* The pages are placed the same way every time; the free growth must not be.
-   Each visit draws its own temperament: how fertile each lineage is, one
+   Each visit draws its own temperament: how fertile each territory is, one
    favoured direction across the whole slide, and which way the branches curl.
    Every cell rolls once, when it appears, whether it may ever branch -- so a
    barren region dead-ends after a step or two and a fertile one keeps
    spreading, and the shared growth budget lands somewhere new each visit. */
-const RUN = (() => {
-  const fertility = {};
-  for (const k of Object.keys(LINEAGE_SECTOR)) fertility[k] = 0.2 + Math.random() * 1.6;
-  return { fertility, favour: Math.random() * Math.PI * 2, curl: (Math.random() - 0.5) * 0.24 };
-})();
-const fertilityOf = (node) => RUN.fertility[node && node.lineage] ?? 1;
+const RUN = { fertility: {}, favour: Math.random() * Math.PI * 2, curl: (Math.random() - 0.5) * 0.24 };
+const fertilityOf = (node) => {
+  const k = node && node.lineage;
+  if (!k) return 1;
+  return RUN.fertility[k] ??= 0.2 + Math.random() * 1.6;
+};
 function rollFertile(node, x, y) {
   const lobe = 0.5 + 0.5 * Math.cos(Math.atan2(y, x) - RUN.favour);
   const p = fertilityOf(node) * (0.35 + 0.9 * lobe) * 0.6;
   return Math.random() < Math.min(0.97, Math.max(0.12, p));
 }
-
-const LINEAGE_HUE = {
-  'fractals.html': 188, 'meta-iris.html': 288,
-  'flame-simulation.html': 24, 'portfolio.html': 58,
-};
 
 let tissue = [];       // immortal: one per page
 let microbes = [];     // mortal: the evolving population
@@ -922,11 +1024,9 @@ function seedNucleus() {
 }
 
 function tissueColor(node) {
-  // hue encodes lineage, so the map reads as four coloured territories
-  let root = node, chain = [];
-  while (root.parent) { chain.push(root); root = root.parent; }
-  const lineage = chain[chain.length - 1];
-  const base = LINEAGE_HUE[lineage ? lineage.slug : ''] ?? 210;
+  // hue encodes territory, so the map reads as coloured regions around IORI
+  const t = TERR.get(node.lineage);
+  const base = t ? t.hue : 210;
   const sibs = node.parent ? node.parent.children : [node];
   const i = Math.max(0, sibs.indexOf(node));
   const spread = (i / Math.max(1, sibs.length - 1) - 0.5) * (node.depth === 1 ? 0 : 46);
@@ -1845,6 +1945,14 @@ function render(now) {
 
   /* ---- pack instances, blurring by distance from the focal plane ---- */
   let nc = 0;
+  // unfolded, everything outside the territory sinks back
+  const D = unfold.dim;
+  const shade = (c) => {
+    if (D < 0.002) return 1;
+    if (c.kind === 'microbe') return 1 - D * 0.45;
+    if (c.kind === 'nucleus') return 1 - D * 0.35;
+    return c.node && c.node.lineage === unfold.terr ? 1 : 1 - D * 0.74;
+  };
   const push = (c) => {
     if (nc >= MAX_RENDER) return;
     const o = nc * CELL_STRIDE;
@@ -1852,7 +1960,7 @@ function render(now) {
     const fl = c.flash || 0;                       // births, divisions, fusions
     cellData[o] = c.x; cellData[o + 1] = c.y;
     cellData[o + 2] = c.radius * (1 + fl * 0.45);
-    const boost = 1 + fl * 1.7;
+    const boost = (1 + fl * 1.7) * shade(c);
     cellData[o + 3] = c.color[0] * boost;
     cellData[o + 4] = c.color[1] * boost;
     cellData[o + 5] = c.color[2] * boost;
@@ -1873,14 +1981,27 @@ function render(now) {
     if (nb >= MAX_BONDS) break;
     const o = nb * BOND_STRIDE;
     const cross = b.kind === 'cross';
-    const width = Math.min(b.a.radius, b.b.radius) * (cross ? 0.14 : 0.30);
+    /* The curated links cross the whole map, and all at once they read as a
+       tangle. They stay faint until one of their ends is pointed at or
+       unfolded; then they are the way across to a neighbouring territory. */
+    let k = 1;
+    if (cross) {
+      const ka = b.a.node && b.a.node.key, kb = b.b.node && b.b.node.key;
+      const hot = (hoverCell && (b.a === hoverCell || b.b === hoverCell)) ||
+                  (sheetHot && (b.a === sheetHot || b.b === sheetHot));
+      const open = unfold.node && (unfold.set.has(ka) || unfold.set.has(kb));
+      k = hot ? 1.25 : open ? 0.6 : unfold.node ? 0 : 0.42;
+      if (k <= 0) continue;
+    }
+    const width = Math.min(b.a.radius, b.b.radius) * (cross ? 0.14 : 0.30) * k;
     const s = Math.min(b.a.settle, b.b.settle);
     if (s <= 0.02) continue;
     bondData[o] = b.a.x; bondData[o + 1] = b.a.y;
     bondData[o + 2] = b.b.x; bondData[o + 3] = b.b.y;
     bondData[o + 4] = width * s;
     const col = cross ? [0.42, 0.52, 0.70] : b.a.color;
-    bondData[o + 5] = col[0]; bondData[o + 6] = col[1]; bondData[o + 7] = col[2];
+    const sh = cross ? 1 : Math.min(shade(b.a), shade(b.b));
+    bondData[o + 5] = col[0] * sh; bondData[o + 6] = col[1] * sh; bondData[o + 7] = col[2] * sh;
     bondData[o + 8] = Math.min(1, Math.abs((b.a.z + b.b.z) * 0.5 - camera.focus) * 1.35);
     nb++;
   }
@@ -1996,18 +2117,39 @@ function makeCard(cell) {
   /* A real link, so cmd-click and middle-click open a new tab. It opens on
      click, never on press: a press used to navigate at once, so on a phone
      any drag that began on a card left the page. */
+  const node = cell.node;
   const el = document.createElement('a');
-  el.className = 'hud-card';
-  el.href = cell.node.url || cell.node.slug;
+  el.className = 'hud-card' + (node.kind === 'head' ? ' head' : '') + (node.kind === 'nucleus' ? ' centre' : '');
+  if (node.slug) el.href = node.url || node.slug;
+  else el.setAttribute('role', 'button');
   const title = document.createElement('div');
   title.className = 'hud-card-title';
-  title.textContent = '> ' + cell.node.label;
+  title.textContent = '> ' + node.label;
   el.appendChild(title);
+  /* A project's label opens its page; the + beside it unfolds the territory.
+     A group (FLUIDS, GAMES, LAB...) has no page, so its whole label unfolds. */
+  if (opensUnfold(node)) {
+    const n = pagesUnder(node);
+    if (n) {
+      const chip = document.createElement('span');
+      chip.className = 'hud-unfold';
+      chip.textContent = '+' + n;
+      chip.title = 'Unfold ' + node.label.toLowerCase();
+      chip.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (unfold.node === node) foldUp(true); else unfoldNode(node);
+      });
+      title.appendChild(chip);
+    }
+  }
   el.addEventListener('pointerdown', (e) => e.stopPropagation());
   el.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    if (node.slug && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) return;
     e.preventDefault();
-    showRouteModal(cell.node.slug);
+    if (node.slug) showRouteModal(node.slug);
+    else if (node.kind === 'nucleus') home();
+    else if (unfold.node === node) foldUp(true);
+    else unfoldNode(node);
   });
   labelsDiv.appendChild(el);
 
@@ -2029,8 +2171,12 @@ function renderHUD() {
   // LOD: label what is nearest the cursor, plus anything big on screen, plus
   // whatever the search or the traced path has selected
   const cand = [];
+  const box = sheetBox();
   for (const c of tissue) {
-    if (c.settle < 0.35 || !c.node || !c.node.slug) continue;   // grown nodes carry no page
+    if (c.settle < 0.35 || !isMapped(c.node)) continue;   // grown nodes carry no page
+    const inside = unfold.set.has(c.node.key);
+    // unfolded, only that territory and the ring of projects keep their names
+    if (unfold.node && !inside && c.node.depth > 1) continue;
     const p = worldToScreen(c.x, c.y);
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
     if (p.x < -120 || p.x > W + 120 || p.y < -80 || p.y > H + 80) continue;
@@ -2039,33 +2185,47 @@ function renderHUD() {
     // cursor, so the card set collapses into an unreadable stack. A cell too
     // small to point at does not get a card unless it is a lineage root or the
     // thing you are actually looking for.
-    const pinned = c.node.depth <= 1 || c === searchHit || focusPath.has(c.id);
+    const pinned = c.node.depth <= 1 || inside || c === searchHit || c === sheetHot || focusPath.has(c.id);
+    if (!pointer.seen && !pinned) continue;
     if (screenR < 5.5 && !pinned) continue;
     const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
     // label what you are pointing at, not just what is biggest -- the cursor is
     // the objective, and the readout follows it
     // rough width of the card so it can be clamped inside the viewport;
     // 10px monospace plus the "> " prefix and the padding
-    const cardW = 26 + (c.node.label.length + 2) * 6.3;
+    const cardW = 26 + (c.node.label.length + 2) * 6.3 + (opensUnfold(c.node) ? 30 : 0);
     let score = screenR * 1.2 - d * 0.55;
-    if (p.x < 210 && p.y < 140) score -= 3000;      // stay off the readout
-    if (c.node.depth <= 1) score += 1400;           // nucleus + the four lineages, always
+    if (p.x < 210 && p.y < 140) score -= 3000;      // stay off the menu
+    if (p.x < box.left || p.y > innerHeight - box.bottom) score -= 6000;   // under the sheet
+    if (c.node.depth <= 1) score += 1400;           // IORI + the projects, always
+    if (inside) score += 2400;
+    if (c === sheetHot) score += 9000;
     if (focusPath.has(c.id)) score += 4000;
     if (c === searchHit) score += 9000;
     cand.push({ c, p, score, screenR, cardW });
   }
   cand.sort((a, b) => b.score - a.score);
-  const keep = cand.slice(0, MAX_CARDS);
+  const keep = cand.slice(0, unfold.node ? 36 : MAX_CARDS);
   const keepIds = new Set(keep.map((k) => k.c.id));
   for (const id of [...cards.keys()]) if (!keepIds.has(id)) dropCard(id);
 
   // spread the boxes so they don't stack on top of one another
   keep.forEach((k, i) => {
+    if (unfold.node && unfold.set.has(k.c.node.key) && k.c.node !== unfold.node) {
+      // unfolded, the cells are big and well apart: name each one beside itself
+      k.bx = k.p.x + k.screenR * 0.85 + 14;
+      k.by = k.p.y;
+      return;
+    }
     const len = Math.hypot(k.c.x, k.c.y);
     let dx = 1, dy = 0;
     if (len > 1e-4) { dx = k.c.x / len; dy = -k.c.y / len; }   // screen y is flipped
     else { const a = (i / Math.max(1, keep.length)) * Math.PI * 2; dx = Math.cos(a); dy = Math.sin(a); }
-    k.bx = k.p.x + dx * (k.screenR + 40) + 12;
+    // a card that hangs left of its cell is anchored by its right edge, so it
+    // never lies across the cell it names (and a click meant for the cell
+    // does not land on the label)
+    k.left = dx < -0.3;
+    k.bx = k.p.x + dx * (k.screenR + 40) + (k.left ? -12 - k.cardW : 12);
     k.by = k.p.y + dy * (k.screenR + 34);
   });
   for (let pass = 0; pass < 10; pass++) {
@@ -2082,7 +2242,7 @@ function renderHUD() {
       }
     }
     for (const k of keep) {
-      k.bx = Math.max(8, Math.min(W - k.cardW - 8, k.bx));
+      k.bx = Math.max(box.left + 8, Math.min(W - k.cardW - 8, k.bx));
       k.by = Math.max(18, Math.min(H - 46, k.by));
     }
   }
@@ -2091,15 +2251,18 @@ function renderHUD() {
     const rec = cards.get(k.c.id) || makeCard(k.c);
     const [r, g, b] = k.c.color;
     const rgb = `${(r * 255) | 0}, ${(g * 255) | 0}, ${(b * 255) | 0}`;
-    const mid = (k.p.x + k.bx) * 0.5;
-    rec.line.setAttribute('d', `M ${k.p.x} ${k.p.y} L ${mid} ${k.by} L ${k.bx} ${k.by}`);
+    const ex = k.left ? k.bx + k.cardW : k.bx;
+    const mid = (k.p.x + ex) * 0.5;
+    rec.line.setAttribute('d', `M ${k.p.x} ${k.p.y} L ${mid} ${k.by} L ${ex} ${k.by}`);
     rec.line.style.setProperty('--card-rgb', rgb);
     const s = 5;
     rec.ret.setAttribute('d', `M ${k.p.x - s} ${k.p.y} H ${k.p.x + s} M ${k.p.x} ${k.p.y - s} V ${k.p.y + s}`);
     rec.ret.style.setProperty('--card-rgb', rgb);
     rec.el.style.transform = `translate(${k.bx}px, ${k.by}px) translateY(-50%)`;
     rec.el.style.setProperty('--card-rgb', rgb);
-    rec.el.classList.toggle('traced', focusPath.has(k.c.id));
+    rec.el.classList.toggle('traced', focusPath.has(k.c.id) || k.c === sheetHot);
+    rec.el.classList.toggle('dim', !!unfold.node && !unfold.set.has(k.c.node.key));
+    rec.el.classList.toggle('open', unfold.node === k.c.node);
   }
 }
 
@@ -2123,10 +2286,13 @@ function renderInstrument() {
 
   const name = hoverCell && hoverCell.node && hoverCell.node.label ? hoverCell.node.label
              : hoverCell ? 'NEW GROWTH'
-             : searchHit ? searchHit.node.label : 'IORI.ME';
-  const mapped = NODES.size ? tissue.filter((c) => c.node && c.node.slug).length : 0;
+             : searchHit ? searchHit.node.label
+             : unfold.node ? unfold.node.label : 'IORI.ME';
+  let total = 0;
+  for (const n of NODES.values()) if (n.slug) total++;
+  const mapped = total ? tissue.filter((c) => c.node && c.node.slug).length : 0;
   el('live-readout').innerHTML =
-    `${name} &nbsp; MAPPED <b>${mapped}/${NODES.size}</b><span class="extra">` +
+    `${name} &nbsp; MAPPED <b>${mapped}/${total}</b><span class="extra">` +
     ` &nbsp; POP <b>${String(microbes.length).padStart(3, '0')}</b>` +
     ` &nbsp; GEN <b>${stats.generation}</b>` +
     ` &nbsp; <b>+${stats.births}</b> <span class="dead">\u2212${stats.deaths}</span>` +
@@ -2205,6 +2371,153 @@ function tracePath(cell) {
   return set;
 }
 
+/* ================= UNFOLD =================
+   A project is a door into its territory. Clicking its cell (or the + on its
+   label) flies the slide there and unfolds it: every page in it is grown on
+   the spot and named, the rest of the map dims, and a sheet lists the pages
+   with one line on each. A group cell (FLUIDS, GAMES...) unfolds the same way
+   one level down. Esc steps back out a level; the centre, a clean click on
+   empty slide or the sheet's close button fold everything. Labels still open
+   pages, as they do everywhere else. */
+const unfold = { node: null, terr: null, dim: 0, set: new Set() };
+let sheetHot = null;   // the cell whose row the pointer is on in the sheet
+
+const isMapped = (n) => !!(n && !n.grown && (n.slug || n.kind));
+const opensUnfold = (n) => !!(n && (n.kind === 'head' || n.kind === 'group'));
+const pagesUnder = (n) => subtree(n).filter((m) => m.slug && m !== n).length;
+
+function sheetBox() {
+  const s = el('sheet');
+  if (!unfold.node || !s) return { left: 0, bottom: 0 };
+  const r = s.getBoundingClientRect();
+  return innerWidth < 700 ? { left: 0, bottom: innerHeight - r.top } : { left: r.right, bottom: 0 };
+}
+
+function unfoldNode(n) {
+  if (!opensUnfold(n)) return;
+  for (const m of subtree(n)) summon(m);
+  unfold.node = n; unfold.terr = n.terr; touch.movedSinceUnfold = false;
+  unfold.set = new Set(subtree(n).map((m) => m.key));
+  searchHit = null; sheetHot = null;
+  renderSheet();
+  frameNode(n);
+  if (typeof gtag === 'function') gtag('event', 'map_unfold', { territory: n.terr, node: n.label });
+}
+
+function foldUp(stepOut) {
+  const n = unfold.node;
+  if (!n) return false;
+  if (stepOut && n.parent && opensUnfold(n.parent)) { unfoldNode(n.parent); return true; }
+  unfold.node = null; unfold.terr = null; unfold.set = new Set();
+  sheetHot = null;
+  renderSheet();
+  fly = null;
+  resetView();
+  return true;
+}
+function home() { if (!foldUp(false)) { fly = null; resetView(); } }
+
+/* Fly so the whole unfolded subtree fits the part of the screen the sheet
+   leaves free: right of it on a desktop, above it on a phone. */
+function frameNode(n) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const m of subtree(n)) {
+    const r = (m.radius || 0.1) * 2.2;
+    x0 = Math.min(x0, m.tx - r); x1 = Math.max(x1, m.tx + r);
+    y0 = Math.min(y0, m.ty - r); y1 = Math.max(y1, m.ty + r);
+  }
+  const W = innerWidth || 1, H = innerHeight || 1, box = sheetBox();
+  // room for the labels, which hang outward of their cells
+  const ax0 = box.left + 24, ax1 = W - (W < 700 ? 24 : 150), ay0 = 70, ay1 = H - box.bottom - 60;
+  const aw = Math.max(120, ax1 - ax0), ah = Math.max(120, ay1 - ay0);
+  // a small territory is not blown up past the point where its cells read as cells
+  const z = Math.max(((x1 - x0) * H) / aw, ((y1 - y0) * H) / ah, 2.1);
+  const bx = (x0 + x1) / 2, by = (y0 + y1) / 2;
+  const acx = (ax0 + ax1) / 2, acy = (ay0 + ay1) / 2;
+  const toX = bx - ((acx - 0.5 * W) * z) / H;
+  const toY = by - ((0.5 * H - acy) * z) / H;
+  fly = {
+    cell: null, t: 0, toX, toY,
+    fromX: camera.panX, fromY: camera.panY, fromZ: camera.userZoom,
+    toZ: Math.max(0.13, Math.min(4, z / Math.max(1e-3, camera.baseZoom))),
+  };
+  camera.manual = true;
+  touch.fling = false;
+  touch.locked = null;
+}
+
+const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const hrefOf = (n) => n.url || n.slug;
+
+function renderSheet() {
+  const s = el('sheet');
+  if (!s) return;
+  const n = unfold.node;
+  document.body.classList.toggle('unfolded', !!n);
+  if (!n) { s.hidden = true; s.innerHTML = ''; return; }
+  const t = TERR.get(n.terr);
+  const [r, g, b] = n.cell ? n.cell.color : tissueColor(n);
+  s.style.setProperty('--card-rgb', `${(r * 255) | 0}, ${(g * 255) | 0}, ${(b * 255) | 0}`);
+  const crumbs = [];
+  for (let m = n; m; m = m.parent) crumbs.unshift(m);
+  const head = crumbs[1];
+  const out = [];
+  out.push('<div class="sheet-head"><div class="crumbs">' + crumbs.map((m, i) =>
+    i === crumbs.length - 1 ? `<span>${esc(m.label)}</span>`
+                            : `<button type="button" data-key="${esc(m.key)}">${esc(m.label)}</button>`).join('<i>/</i>') +
+    '</div><button type="button" class="sheet-x" aria-label="Fold the map back">&times;</button></div>');
+  if (n.slug) {
+    out.push(`<a class="sheet-open" href="${esc(hrefOf(n))}" data-key="${esc(n.key)}">` +
+      `<b>OPEN ${esc(n.label)} &rarr;</b><span>${esc(n.description)}</span></a>`);
+  } else if (n.kind === 'group' && head) {
+    out.push(`<p class="sheet-note">${pagesUnder(n)} pages in ${esc(head.label)}</p>`);
+  }
+  const rows = (list, depth) => {
+    for (const m of list) {
+      if (m.grown) continue;
+      if (m.kind === 'group') {
+        out.push(`<li class="grp"><button type="button" data-key="${esc(m.key)}">${esc(m.label)}` +
+          `<em>+${pagesUnder(m)}</em></button></li>`);
+        rows(m.children, depth + 1);
+      } else if (m.slug) {
+        out.push(`<li class="d${Math.min(depth, 2)}"><a href="${esc(hrefOf(m))}" data-key="${esc(m.key)}">` +
+          `<b>${esc(m.label)}</b><span>${esc(m.description)}</span></a></li>`);
+        rows(m.children, depth + 1);
+      }
+    }
+  };
+  out.push('<ul>');
+  rows(n.children, 0);
+  out.push('</ul>');
+  s.innerHTML = out.join('');
+  s.hidden = false;
+  s.scrollTop = 0;
+}
+
+function setupSheet() {
+  const s = el('sheet');
+  s.addEventListener('click', (e) => {
+    const x = e.target.closest('.sheet-x');
+    if (x) { foldUp(false); return; }
+    const k = e.target.closest('[data-key]');
+    if (!k) return;
+    const n = NODES.get(k.dataset.key);
+    if (!n) return;
+    if (k.tagName === 'A') {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      showRouteModal(n.key);
+    } else if (n.kind === 'nucleus') foldUp(false);
+    else unfoldNode(n);
+  });
+  s.addEventListener('pointerover', (e) => {
+    const k = e.target.closest('[data-key]');
+    const n = k && NODES.get(k.dataset.key);
+    sheetHot = n && n.cell ? n.cell : null;
+  });
+  s.addEventListener('pointerleave', () => { sheetHot = null; });
+}
+
 /* ================= INPUT ================= */
 function pickCell(wx, wy) {
   let near = null, nd = Infinity;
@@ -2236,7 +2549,7 @@ const touch = {
 const HOLD_TO_FEED = 0.42;   // seconds of stillness before a press feeds the cell
 const FLING_LOCK = 260;      // px/s: faster than this the lock lets cells slide past
 const HINT_DESK = el('boot-hint').textContent;
-const HINT_TOUCH = 'MOVE THE SLIDE UNDER THE CROSSHAIR · TAP THE LABEL TO OPEN · HOLD STILL TO FEED · PINCH TO ZOOM';
+const HINT_TOUCH = 'MOVE THE SLIDE UNDER THE CROSSHAIR · TAP + TO UNFOLD A PROJECT · TAP THE LABEL TO OPEN · HOLD STILL TO FEED';
 
 function setTouchMode(on) {
   if (touch.on === on) return;
@@ -2247,11 +2560,21 @@ function setTouchMode(on) {
   el('boot-hint').textContent = on ? HINT_TOUCH : HINT_DESK;
 }
 
-const lockable = (c) => c.settle >= 0.35 && c.node && c.node.slug;
+/* The eyepiece sits in the middle of whatever the sheet leaves free: the
+   screen centre, or above the bottom sheet on a phone while a project is
+   unfolded. Measured once a frame. */
+let EYE = { x: innerWidth * 0.5, y: innerHeight * 0.5 };
+function measureEye() {
+  const b = sheetBox();
+  EYE = { x: 0.5 * (innerWidth + b.left), y: 0.5 * (innerHeight - b.bottom) };
+}
+
+const lockable = (c) => c.settle >= 0.35 && isMapped(c.node) &&
+  (!unfold.node || c.node.depth <= 1 || unfold.set.has(c.node.key));
 const screenRadius = (c) => (c.radius / camera.zoom) * innerHeight;
 
 function updateTouch(dt) {
-  const W = innerWidth, H = innerHeight, cx = 0.5 * W, cy = 0.5 * H;
+  const W = innerWidth, H = innerHeight, cx = EYE.x, cy = EYE.y;
   pointer.x = cx; pointer.y = cy;
   const cw = screenToWorld(cx, cy);
   pointer.worldX = cw.x; pointer.worldY = cw.y;
@@ -2286,11 +2609,14 @@ function updateTouch(dt) {
   }
   if (!touch.locked && best && speed < FLING_LOCK) touch.locked = best;
   if (fly) touch.locked = fly.cell;   // cells passing under the crosshair mid-flight don't take it
+  // after an unfold the frame is the territory, not one cell: no pull until
+  // the finger moves the slide again
+  const settling = unfold.node && !touch.movedSinceUnfold;
   if (touch.locked !== L) { touch.holdStart = performance.now(); if (touch.armed && navigator.vibrate && touch.locked) navigator.vibrate(4); }
 
   // draw the slide so the held cell sits under the crosshair
   const T = touch.locked;
-  if (T && !pointer.seeding) {
+  if (T && !pointer.seeding && !settling) {
     /* While the finger moves the slide it is in charge; the pull only shows
        when it slows, which is what reads as a detent rather than glue. */
     const fingerSlow = performance.now() - touch.lastMoveT > 60 || Math.hypot(touch.vx, touch.vy) < 140;
@@ -2316,7 +2642,7 @@ function updateTouch(dt) {
 }
 
 function renderReticle() {
-  const W = innerWidth, H = innerHeight, cx = 0.5 * W, cy = 0.5 * H;
+  const W = innerWidth, H = innerHeight - sheetBox().bottom, cx = EYE.x, cy = EYE.y;
   const g = touch.ringR + 4, t = 6;
   // hairlines edge to edge, stopping short of the ring, with a tick where each ends
   el('ret-hair').setAttribute('d',
@@ -2343,7 +2669,7 @@ const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b
 const CARD_H = 20;
 
 function renderHUDTouch() {
-  const W = innerWidth, H = innerHeight, cx = 0.5 * W, cy = 0.5 * H;
+  const W = innerWidth, H = innerHeight - sheetBox().bottom, cx = EYE.x, cy = EYE.y;
   const far = Math.min(W, H) * 0.44, near = 18;
   const R = touch.ringR;
   const cand = [];
@@ -2352,13 +2678,19 @@ function renderHUDTouch() {
     const p = worldToScreen(c.x, c.y);
     const d = Math.hypot(p.x - cx, p.y - cy);
     const isLock = c === touch.locked;
-    if (!isLock && d > far) continue;
-    const t = isLock ? 1 : 1 - smoothstep(near, far, d);
+    const onScreen = p.x > -20 && p.x < W + 20 && p.y > -20 && p.y < H + 20;
+    /* The ring of projects is always named. An unfolded territory is not
+       named all at once here: on a phone that is a pile of labels, and the
+       sheet below already lists every page. The eyepiece names what it nears. */
+    const beside = !isLock && onScreen && c.node.depth <= 1 && !unfold.node;
+    if (!isLock && !beside && d > far) continue;
+    let t = isLock ? 1 : 1 - smoothstep(near, far, d);
+    if (beside) t = Math.max(t, 0.85);
     if (t < 0.04) continue;
-    cand.push({ c, p, d, t, isLock, cardW: 26 + (c.node.label.length + 2) * 6.3 });
+    cand.push({ c, p, d, t, isLock, beside, cardW: 26 + (c.node.label.length + 2) * 6.3 + (opensUnfold(c.node) ? 30 : 0) });
   }
   cand.sort((a, b) => (b.isLock - a.isLock) || (b.t - a.t));
-  const keep = cand.slice(0, 7);
+  const keep = cand.slice(0, unfold.node ? 9 : 10);
   const keepIds = new Set(keep.map((k) => k.c.id));
   for (const id of [...cards.keys()]) if (!keepIds.has(id)) dropCard(id);
 
@@ -2385,6 +2717,24 @@ function renderHUDTouch() {
       } else {
         k.bx = k.kx + 6;
         k.by = k.ky;
+      }
+    } else if (k.beside) {
+      // named in place: beside the cell, on the side away from the eyepiece
+      // named in place, on the far side of the cell from the eyepiece, so
+      // a project's name never lies across IORI
+      k.s = 0.78;
+      k.w = k.cardW * k.s; k.h = CARD_H * k.s;
+      const sr = screenRadius(k.c), gap = sr * 0.8 + 4;
+      const right = k.p.x >= cx;
+      const fits = right ? k.p.x + gap + 6 + k.w <= W - 8 : k.p.x - gap - 6 - k.w >= 8;
+      if (fits) {
+        k.ax = k.p.x + (right ? gap : -gap); k.ay = k.p.y;
+        k.bx = right ? k.ax + 6 : k.ax - 6 - k.w; k.by = k.ay;
+      } else {
+        // no room on that side: hang it above or below, away from the centre
+        const down = k.p.y >= cy ? 1 : -1;
+        k.ax = k.p.x; k.ay = k.p.y + down * gap;
+        k.bx = k.p.x - k.w / 2; k.by = k.ay + down * (6 + k.h / 2);
       }
     } else {
       // the others gather just outside the ring, each on the side of its cell
@@ -2450,6 +2800,7 @@ function renderHUDTouch() {
     rec.el.classList.toggle('locked', k.isLock);
     rec.el.tabIndex = k.isLock ? 0 : -1;
     rec.el.classList.toggle('traced', focusPath.has(k.c.id));
+    rec.el.classList.toggle('open', unfold.node === k.c.node);
   }
 }
 
@@ -2621,11 +2972,12 @@ function updateFly(dt) {
   const t = fly.t, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   // aim at where the cell is settling, not where it is: a summoned cell is
   // born at its parent and drifts out, so the two arrive together
-  const n = fly.cell.node, gx = n.tx ?? fly.cell.x, gy = n.ty ?? fly.cell.y;
+  const n = fly.cell ? fly.cell.node : null;
+  const gx = fly.toX ?? n.tx ?? fly.cell.x, gy = fly.toY ?? n.ty ?? fly.cell.y;
   camera.panX = fly.fromX + (gx - fly.fromX) * e;
   camera.panY = fly.fromY + (gy - fly.fromY) * e;
   camera.userZoom = Math.exp(Math.log(fly.fromZ) + (Math.log(fly.toZ) - Math.log(fly.fromZ)) * e);
-  if (touch.on) touch.locked = fly.cell;
+  if (touch.on && fly.cell) touch.locked = fly.cell;
   if (t >= 1) fly = null;
 }
 
@@ -2689,12 +3041,13 @@ function setupInputs() {
 
   // the chrome sits inside the canvas container, so without this a click on a
   // button also reaches the stage and navigates to whatever cell was last hit
-  for (const id of ['find', 'index-toggle', 'site-index', 'scale-bar', 'live-readout', 'route-modal']) {
+  for (const id of ['find', 'index-toggle', 'site-index', 'scale-bar', 'live-readout', 'route-modal', 'sheet']) {
     const node = el(id);
     if (node) node.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
 
   setTouchMode(matchMedia('(hover: none) and (pointer: coarse)').matches);
+  setupSheet();
   el('route-modal').addEventListener('click', cancelRoute);
 
   const track = (e) => {
@@ -2741,6 +3094,7 @@ function setupInputs() {
     }
     // press a node and it starts seeding; press empty slide and you pan it
     pointer.seeding = pickCell(pointer.worldX, pointer.worldY);
+    pointer.downCell = pointer.seeding; pointer.downT = performance.now();
     if (pointer.seeding) seedFrom(pointer.seeding, 3);
   });
 
@@ -2755,7 +3109,7 @@ function setupInputs() {
         if (touch.on) {
           // zoom about the crosshair so the held cell stays put; the fingers'
           // midpoint still carries the slide
-          zoomAbout(0.5 * innerWidth, 0.5 * innerHeight, pinchDist / d);
+          zoomAbout(EYE.x, EYE.y, pinchDist / d);
           if (pinchMid) {
             camera.panX -= ((mx - pinchMid.x) / innerHeight) * camera.zoom;
             camera.panY += ((my - pinchMid.y) / innerHeight) * camera.zoom;
@@ -2773,6 +3127,7 @@ function setupInputs() {
       const dx = e.clientX - pointer.lastX, dy = e.clientY - pointer.lastY;
       pointer.moved += Math.abs(dx) + Math.abs(dy);
       if (touch.on) {
+        if (pointer.moved > 12) touch.movedSinceUnfold = true;
         const now = performance.now(), ms = Math.max(1, now - touch.lastMoveT);
         touch.vx = touch.vx * 0.6 + (dx / ms) * 1000 * 0.4;
         touch.vy = touch.vy * 0.6 + (dy / ms) * 1000 * 0.4;
@@ -2800,13 +3155,22 @@ function setupInputs() {
       const now = performance.now();
       if (now - lastTap < 340 &&
           Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 36) {
-        resetView();
+        home();
         lastTap = 0;
       } else {
         lastTap = now; lastTapX = e.clientX; lastTapY = e.clientY;
       }
     }
-    pointer.isDown = false; pointer.seeding = null;
+    /* A clean click (no drag, not a long hold) on a project or group unfolds
+       it; on IORI or on empty slide it folds the map back. Holding still
+       stays what it was: feeding the cell. */
+    if (e && e.type === 'pointerup' && !touch.on && pointer.isDown && pointer.moved < 5 &&
+        performance.now() - (pointer.downT || 0) < 380) {
+      const n = pointer.downCell && pointer.downCell.node;
+      if (opensUnfold(n)) { if (unfold.node !== n) unfoldNode(n); }
+      else if ((n && n.kind === 'nucleus') || (!n && !pointer.downCell)) foldUp(false);
+    }
+    pointer.isDown = false; pointer.seeding = null; pointer.downCell = null;
   };
   container.addEventListener('pointerup', release);
   container.addEventListener('pointercancel', release);
@@ -2819,13 +3183,13 @@ function setupInputs() {
     const hit = pickCell(pointer.worldX, pointer.worldY);
     // on a cell it opens the page; on empty slide it frames the whole specimen
     if (hit && hit.node && hit.node.slug) showRouteModal(hit.node.slug);
-    else resetView();
+    else if (!hit) home();
   });
 
   // scroll zooms the stage -- but the index panel is a scrolling document that
   // lives inside this same container, so it must keep its own wheel events
   container.addEventListener('wheel', (e) => {
-    if (e.target.closest && e.target.closest('#site-index')) return;
+    if (e.target.closest && e.target.closest('#site-index, #sheet')) return;
     if (el('site-index').classList.contains('open')) return;
     if (e.target.closest && e.target.closest('#find')) return;
     e.preventDefault();
@@ -2840,11 +3204,13 @@ function setupInputs() {
     if (e.key === '/' && !typing) {
       e.preventDefault(); findOpen();
     } else if (e.key === 'Escape') {
+      const busy = findIsOpen() || el('route-modal').classList.contains('active');
       cancelRoute();
       if (findIsOpen()) findClose();
+      if (!busy) foldUp(true);   // one level out per press
       searchHit = null;
     } else if (e.key === '0' && !typing) {
-      resetView();
+      home();
     } else if (e.key === 'i' && !typing) {
       el('site-index').classList.toggle('open');
     }
@@ -2904,7 +3270,10 @@ function updateCamera(dt) {
   // A find can send you to a page out at the rim before the colony has grown
   // out to it, so while one is in view the limit takes in where it settles.
   if (searchHit && searchHit.node) reach = Math.max(reach, Math.hypot(searchHit.node.tx || 0, searchHit.node.ty || 0) + 0.3);
-  const lim = (touch.on || searchHit) ? reach + 0.25 : reach * 0.85;
+  let lim = (touch.on || searchHit || unfold.node) ? reach + 0.6 : reach * 0.85;
+  // an unfolded territory is framed where it will settle, which the colony
+  // may not have grown out to yet -- and the sheet pushes the frame further
+  if (unfold.node) lim = Math.max(lim, Math.hypot(unfold.node.tx, unfold.node.ty) + 3.2);
   camera.panX = Math.max(-lim, Math.min(lim, camera.panX));
   camera.panY = Math.max(-lim, Math.min(lim, camera.panY));
 
@@ -2981,10 +3350,12 @@ function frame(now) {
   // whatever is under the cursor sets the focal plane and lights its lineage;
   // on touch that is the cell the crosshair holds
   updateFly(dt);
+  measureEye();
   if (touch.on) updateTouch(dt);
   hoverCell = touch.on ? (touch.locked || pickCell(pointer.worldX, pointer.worldY))
                        : pickCell(pointer.worldX, pointer.worldY);
-  const focusOn = hoverCell || searchHit;
+  unfold.dim += ((unfold.node ? 1 : 0) - unfold.dim) * Math.min(1, dt * 4);
+  const focusOn = sheetHot || hoverCell || searchHit;
   focusPath = focusOn ? tracePath(focusOn) : new Set();
   const wantFocus = focusOn ? focusOn.z : 0;
   camera.focus += (wantFocus - camera.focus) * Math.min(1, dt * 3.5);

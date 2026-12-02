@@ -64,6 +64,31 @@ redir /metafractal.html https://3die.fr/metafractal.html permanent
 redir /metyou.html https://3die.fr/metyou.html permanent
 redir /moises.html https://3die.fr/moises.html permanent
 redir /music.html https://3die.fr/music.html permanent
+@x_papers {
+	path /papers/*
+	not {
+		header Sec-Fetch-Dest script
+		header Sec-Fetch-Dest worker
+		header Sec-Fetch-Dest sharedworker
+		header Sec-Fetch-Dest serviceworker
+		header Sec-Fetch-Dest style
+		header Sec-Fetch-Dest image
+		header Sec-Fetch-Dest font
+		header Sec-Fetch-Dest iframe
+		header Sec-Fetch-Dest frame
+		header Sec-Fetch-Dest embed
+		header Sec-Fetch-Dest object
+		header Sec-Fetch-Dest empty
+		header Sec-Fetch-Dest audio
+		header Sec-Fetch-Dest video
+		header Sec-Fetch-Dest track
+		header Sec-Fetch-Dest manifest
+		header Sec-Fetch-Dest audioworklet
+		header Sec-Fetch-Dest paintworklet
+		header Sec-Fetch-Dest xslt
+	}
+}
+redir @x_papers https://3die.fr{uri} permanent
 redir /pi.html https://3die.fr/pi.html permanent
 redir /poster.html https://3die.fr/poster.html permanent
 redir /radiance-fields.html https://3die.fr/radiance-fields.html permanent

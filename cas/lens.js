@@ -225,7 +225,7 @@
   const WORM_FS = `#version 300 es
   precision highp float;
   uniform vec3 uM[2]; uniform float uZ; uniform vec2 uF; uniform float uD; uniform float uMag;
-  uniform vec2 uIC; uniform float uT; uniform float uC30; uniform float uS30; uniform float uG; uniform vec3 uPaper; uniform vec4 uInk; uniform float uH;
+  uniform vec2 uIC; uniform float uT; uniform float uC30; uniform float uS30; uniform float uG; uniform vec3 uPaper; uniform vec4 uInk; uniform float uH; uniform sampler2D uText; uniform float uHasText;   // the page's own text, laid out by the browser
   out vec4 o;
   float K(float k) { float a = 1.0, b = sqrt(max(1e-9, 1.0 - k * k)); for (int i = 0; i < 6; i++) { float an = 0.5 * (a + b); b = sqrt(a * b); a = an; } return 1.5707963 / a; }
   vec2 unlens(vec2 s) { vec2 d = s - uF; float l = length(d); if (l < 1e-4) return s; float x = min(l / (uD * uMag), 0.999); return uF + d / l * (-uD * log(1.0 - x)); }
@@ -235,15 +235,20 @@
     vec2 g = uv / uT * uG; vec2 f = abs(fract(g + 0.5) - 0.5) * uT / uG;     // distance to the nearest grid line, in table px
     float w = 1.0 - smoothstep(0.35, 1.1, min(f.x, f.y) * 0.9); return mix(uPaper, uInk.rgb, w * uInk.a);
   }
+  vec3 scene(vec2 s) {                              // table, then the page's text over it (sampled where the bent ray lands, in screen px)
+    vec3 c = (s.x < 0.0 || s.y < 0.0 || s.x > uIC.x * 2.0 || s.y > uH) ? uPaper : table(s);
+    if (uHasText > 0.5) { vec4 t = texture(uText, s / vec2(uIC.x * 2.0, uH)); c = mix(c, t.rgb / max(t.a, 1e-4), t.a); }
+    return c;
+  }
   void main() {
     vec2 s = vec2(gl_FragCoord.x, uH - gl_FragCoord.y);
     for (int m = 0; m < 2; m++) {
       vec2 c = uM[m].xy; float A = uM[m].z; vec2 d = s - c; float b = length(d); if (b > A * 4.0) continue;
       vec2 dir = b > 1e-4 ? d / b : vec2(1.0, 0.0); vec3 col;
-      if (b > A) { float al = 2.0 * K(A / b) - 3.14159265;                       // bent toward the mouth, lands behind it
-        col = al > 1.5 ? uPaper : table(c + dir * (b - uZ * tan(al))); }
+      if (b > A) { float al = (2.0 * K(A / b) - 3.14159265) * smoothstep(A * 4.0, A * 2.6, b);   // bent toward the mouth; the bend eases to 0 at the edge, so it meets the page seamlessly
+        col = al > 1.5 ? uPaper : scene(c + dir * (b - uZ * tan(al))); }
       else { float ph = 2.0 * (b / A) * K(b / A);                                 // through the throat: out of the other mouth, turned by phi
-        vec2 c2 = uM[1 - m].xy; col = ph > 1.5 ? uPaper : table(c2 - dir * uZ * tan(ph)); }
+        vec2 c2 = uM[1 - m].xy; col = ph > 1.5 ? uPaper : scene(c2 - dir * uZ * tan(ph)); }
       float edge = smoothstep(A * 4.0, A * 3.4, b);                                // blend into the page's own grid far out
       o = vec4(col * edge, edge); return;
     }
@@ -338,7 +343,12 @@
           gl.uniform3fv(u('uM'), new Float32Array([w.m[0][0] * dpr, w.m[0][1] * dpr, w.m[0][2] * dpr, w.m[1][0] * dpr, w.m[1][1] * dpr, w.m[1][2] * dpr]));
           gl.uniform1f(u('uZ'), w.z * dpr); gl.uniform2f(u('uF'), w.fx * dpr, w.fy * dpr); gl.uniform1f(u('uD'), w.D * dpr); gl.uniform1f(u('uMag'), w.mag);
           gl.uniform2f(u('uIC'), w.cx * dpr, w.cy * dpr); gl.uniform1f(u('uT'), w.T * dpr); gl.uniform1f(u('uC30'), w.c30); gl.uniform1f(u('uS30'), w.s30); gl.uniform1f(u('uG'), w.G);
-          gl.uniform3f(u('uPaper'), ...w.paper); gl.uniform4f(u('uInk'), ...w.ink); gl.uniform1f(u('uH'), H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+          gl.uniform3f(u('uPaper'), ...w.paper); gl.uniform4f(u('uInk'), ...w.ink); gl.uniform1f(u('uH'), H);
+          if (w.text) { if (!WP.tt) { WP.tt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, WP.tt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+            gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, WP.tt);
+            if (WP.tv !== w.textVer) { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, w.text); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); WP.tv = w.textVer; }
+            gl.uniform1i(u('uText'), 1); gl.uniform1f(u('uHasText'), 1); gl.activeTexture(gl.TEXTURE0); } else gl.uniform1f(u('uHasText'), 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
         gl.useProgram(D.dp);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, D.fbt);
         const ap = (o.ap ?? 14) * dpr, ex = (o.exp ?? 0.012) / dpr, foc = (o.focus ? o.focus() : 0) * dpr;

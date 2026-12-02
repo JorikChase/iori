@@ -131,7 +131,7 @@
    two nearest neighbours; the links, the table edge and its grid are sampled on the table and drawn through the same lens,
    so they curve. The marble under the pointer falls into the hole (a funnel well) and sinks below the table; the filled
    hole stops pulling, so the others coast over it and out the other side, and when the hole moves it rises and rolls on with its momentum. Physics on the table at 240 Hz. */
-const P = { ap: 7, exp: 0.011, lift: 150, rise: 0, follow: 0, gap: 24, sig: 0.45, wellA: 2.4, wellS: 1.6, hill: 1.0, grav: 1500, size: 6, fallG: 2600, under: 1.6, kick: 640, rollRes: 240, roll: 0.15, idleRoll: 0.35, bounce: 0.45, wallBounce: 0.4, sink: 0.25, mag: 1.25, reach: 0.55, idleMs: 1800 };
+const P = { ap: 7, exp: 0.011, lift: 150, rise: 0, follow: 0, gap: 24, sig: 0.45, wellA: 2.4, wellS: 1.6, hill: 1.0, grav: 1500, size: 6, fallG: 2600, under: 1.6, kick: 640, rollRes: 240, roll: 0.15, idleRoll: 0.35, bounce: 0.45, wallBounce: 0.52, sink: 0.25, mag: 1.25, reach: 0.55, idleMs: 1800 };
 const box = document.getElementById('box'), desc = document.getElementById('desc'), tag = document.getElementById('tag'), web = document.getElementById('web');
 const M = [...box.querySelectorAll('.m')].map(el => ({ el, tex: el.querySelector('[data-tex]'), k: +el.dataset.r, u: 0, v: 0, vu: 0, vv: 0, r: 0, m: 1, sink: 0,
   R: new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), sx: 0, sy: 0, ss: 1 }));
@@ -215,8 +215,8 @@ function step(dt, now) {
       b.u += b.vu * dt; b.v += b.vv * dt; b.h = 0;   // the table stays flat: the wormhole pulls, it does not dent
       if (neut > 0.5 && !(b.cool > 0) && b !== hov && d < tor.rb * 0.45) { b.st = 'fall'; b.t = 0; b.hu = hole[0]; b.hv = hole[1]; b.h0 = b.h; b.vh = 0; b.to = 1; }
       else if (neut > 0.5 && !(b.cool > 0) && b !== hov && Math.sqrt(e2) < tor.rb * 0.45) { b.st = 'fall'; b.t = 0; b.hu = o[0]; b.hv = o[1]; b.h0 = b.h; b.vh = 0; b.to = 0; }   // the mirror portal leads back   // rolls on into the tunnel, keeping its motion (not the ball you point at)
-      if (b.u < -b.r || b.u > T + b.r || b.v < -b.r || b.v > T + b.r) {   // looping space: out over one edge, back in from the diagonally opposite one
-        b.u = Math.min(T + b.r * 0.9, Math.max(-b.r * 0.9, T - b.u)); b.v = Math.min(T + b.r * 0.9, Math.max(-b.r * 0.9, T - b.v)); b.cool = Math.max(b.cool || 0, 0.3); }
+      if (b.u < b.r) { b.u = b.r; b.vu = Math.abs(b.vu) * P.wallBounce; } if (b.u > T - b.r) { b.u = T - b.r; b.vu = -Math.abs(b.vu) * P.wallBounce; }   // the table's edge: a wall
+      if (b.v < b.r) { b.v = b.r; b.vv = Math.abs(b.vv) * P.wallBounce; } if (b.v > T - b.r) { b.v = T - b.r; b.vv = -Math.abs(b.vv) * P.wallBounce; }
     } else {
       b.t += dt; const deep = b.h0 - 4 * b.r;                                  // the tunnel goes well below the plane
       const k = 260, c = 2 * Math.sqrt(k) * 0.55;                             // the tunnel's walls: a soft spring toward its axis, lightly damped
@@ -337,10 +337,25 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !player.hidden) shu
 let foc = 0, actAmt = 0;
 const DOF = { local: true, get gap() { return P.gap; }, get sig() { return P.sig; }, get ap() { return P.ap; }, get exp() { return P.exp; },
   focus() { const t = cap ? cap.z ?? 0 : 0; foc += (t * P.follow - foc) * 0.1; return foc; } };
+const textLayer = { cv: document.createElement('canvas'), ver: 0 };      // the page's text for the wormhole to bend
+function drawText() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), c = textLayer.cv, g = c.getContext('2d');
+  c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  for (const el of [desc, document.querySelector('.mark')]) {
+    const cs = getComputedStyle(el); g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; g.fillStyle = cs.color; g.textBaseline = 'alphabetic';
+    const walk = n => { if (n.nodeType === 3) { const t = n.textContent; let i = 0; const re = /\S+/g; let m;
+        while ((m = re.exec(t))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const b = r.getBoundingClientRect();
+          const fm = g.measureText(m[0]); g.fillText(m[0], b.left, b.top + (b.height + fm.actualBoundingBoxAscent - fm.actualBoundingBoxDescent) / 2); } }
+      else n.childNodes.forEach(walk); };
+    walk(el);
+  }
+  textLayer.ver++;
+}
+document.fonts.ready.then(drawText); addEventListener('resize', () => setTimeout(drawText, 50));
 const WORM = () => {                    // the two mouths of the wormhole, in screen px, with the throat radius
   if (!hole || neut < 0.01) return null; const mo = c => { const [x0, y0] = iso(c[0], c[1], 0), [x, y, ls] = lens(x0, y0); return [x, y, tor.rb * 0.9 * ls * neut]; };
   const m = [mo(hole), mo(mirror())];
-  return { m, z: m[0][2] * 2, fx, fy, D: P.reach * Math.min(W, H), mag: P.mag, cx, cy, T, c30: C30, s30: S30, G: 22, paper: [241 / 255, 239 / 255, 232 / 255], ink: [0.043, 0.043, 0.043, 0.25] };
+  return { text: textLayer.cv, textVer: textLayer.ver, m, z: m[0][2] * 2, fx, fy, D: P.reach * Math.min(W, H), mag: P.mag, cx, cy, T, c30: C30, s30: S30, G: 22, paper: [241 / 255, 239 / 255, 232 / 255], ink: [0.043, 0.043, 0.043, 0.25] };
 };
 Lens.mount(document.querySelectorAll('[data-tex]'), { dof: DOF, clock: () => simT, wormhole: WORM });
 </script>

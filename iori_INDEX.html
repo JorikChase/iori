@@ -131,7 +131,7 @@
             pointer-events: auto;
             cursor: pointer;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6), 0 0 12px rgba(var(--card-rgb, 255, 230, 0), 0.2);
-            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
             transform: translate(0, -50%);
         }
 
@@ -1953,13 +1953,17 @@ function render(now) {
     if (c.kind === 'nucleus') return 1 - D * 0.35;
     return c.node && c.node.lineage === unfold.terr ? 1 : 1 - D * 0.74;
   };
+  // far out, a cell is kept at least a pixel or two across, so the specimen
+  // shrinks to a speck rather than vanishing below the pixel
+  const perPx = camera.zoom / (innerHeight || 1);
+  const minTissue = perPx * 1.8, minMicrobe = perPx * 0.9;
   const push = (c) => {
     if (nc >= MAX_RENDER) return;
     const o = nc * CELL_STRIDE;
     const blur = Math.min(1, Math.abs(c.z - camera.focus) * 1.35);
     const fl = c.flash || 0;                       // births, divisions, fusions
     cellData[o] = c.x; cellData[o + 1] = c.y;
-    cellData[o + 2] = c.radius * (1 + fl * 0.45);
+    cellData[o + 2] = Math.max(c.radius * (1 + fl * 0.45), c.kind === 'microbe' ? minMicrobe : minTissue);
     const boost = (1 + fl * 1.7) * shade(c);
     cellData[o + 3] = c.color[0] * boost;
     cellData[o + 4] = c.color[1] * boost;
@@ -1993,7 +1997,7 @@ function render(now) {
       k = hot ? 1.25 : open ? 0.6 : unfold.node ? 0 : 0.42;
       if (k <= 0) continue;
     }
-    const width = Math.min(b.a.radius, b.b.radius) * (cross ? 0.14 : 0.30) * k;
+    const width = Math.max(Math.min(b.a.radius, b.b.radius) * (cross ? 0.14 : 0.30), cross ? 0 : perPx * 0.7) * k;
     const s = Math.min(b.a.settle, b.b.settle);
     if (s <= 0.02) continue;
     bondData[o] = b.a.x; bondData[o + 1] = b.a.y;
@@ -2061,6 +2065,28 @@ const camera = {
   manual: false,        // set once you pan or zoom; stops the auto drift
 };
 
+/* No zoom limits either way: you can pull back until the whole specimen is a
+   speck, or press in until one cell fills the eyepiece. The guard only keeps
+   the numbers inside what a float can carry. */
+const ZOOM_MIN = 1e-4, ZOOM_MAX = 1e6;
+const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+
+/* The speed of the gesture is the strength of the zoom. Each event asks for
+   some amount of zoom (in log units); how fast those requests arrive, smoothed,
+   scales them: a slow scroll or pinch creeps for precise framing, a fast one
+   throws far. 'v0' is the speed that zooms exactly as asked; 'curve' how
+   steeply slower is finer and faster is stronger. */
+const zoomPace = { v: 0, t: 0 };
+function zoomGain(amount, v0, curve, lo, hi) {
+  const now = performance.now();
+  const gap = now - zoomPace.t;
+  zoomPace.t = now;
+  const dt = Math.max(8, Math.min(250, gap));
+  const inst = (amount / dt) * 1000;                      // log-zoom per second asked for
+  zoomPace.v = gap >= 250 ? inst : zoomPace.v * 0.55 + inst * 0.45;
+  return Math.min(hi, Math.max(lo, Math.pow(zoomPace.v / v0, curve)));
+}
+
 /* Zoom about a screen point, keeping the world under it pinned. Scaling the
    camera without this anchor is what makes a zoom feel like it is happening to
    you rather than something you are doing. */
@@ -2068,7 +2094,7 @@ function zoomAbout(sx, sy, factor) {
   const W = innerWidth || 1, H = innerHeight || 1;
   const nx = (sx - 0.5 * W) / H, ny = (0.5 * H - sy) / H;
   const before = camera.baseZoom * camera.userZoom;
-  camera.userZoom = Math.min(4.0, Math.max(0.13, camera.userZoom * factor));
+  camera.userZoom = clampZoom(camera.userZoom * factor);
   const after = camera.baseZoom * camera.userZoom;
   camera.panX += nx * (before - after);
   camera.panY += ny * (before - after);
@@ -2172,6 +2198,8 @@ function renderHUD() {
   // whatever the search or the traced path has selected
   const cand = [];
   const box = sheetBox();
+  // pulled far back, the projects sit on one point: naming them all is a pile
+  const collapsed = (RAD[1] / camera.zoom) * H < 60;
   for (const c of tissue) {
     if (c.settle < 0.35 || !isMapped(c.node)) continue;   // grown nodes carry no page
     const inside = unfold.set.has(c.node.key);
@@ -2185,7 +2213,8 @@ function renderHUD() {
     // cursor, so the card set collapses into an unreadable stack. A cell too
     // small to point at does not get a card unless it is a lineage root or the
     // thing you are actually looking for.
-    const pinned = c.node.depth <= 1 || inside || c === searchHit || c === sheetHot || focusPath.has(c.id);
+    const pinned = (c.node.depth === 0 || (c.node.depth === 1 && !collapsed)) ||
+                   inside || c === searchHit || c === sheetHot || focusPath.has(c.id);
     if (!pointer.seen && !pinned) continue;
     if (screenR < 5.5 && !pinned) continue;
     const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
@@ -2195,9 +2224,10 @@ function renderHUD() {
     // 10px monospace plus the "> " prefix and the padding
     const cardW = 26 + (c.node.label.length + 2) * 6.3 + (opensUnfold(c.node) ? 30 : 0);
     let score = screenR * 1.2 - d * 0.55;
+    if (cards.has(c.id)) score += 40;      // no flicker between near-equal rivals
     if (p.x < 210 && p.y < 140) score -= 3000;      // stay off the menu
     if (p.x < box.left || p.y > innerHeight - box.bottom) score -= 6000;   // under the sheet
-    if (c.node.depth <= 1) score += 1400;           // IORI + the projects, always
+    if (c.node.depth === 0 || (c.node.depth === 1 && !collapsed)) score += 1400;   // IORI + the projects
     if (inside) score += 2400;
     if (c === sheetHot) score += 9000;
     if (focusPath.has(c.id)) score += 4000;
@@ -2206,6 +2236,10 @@ function renderHUD() {
   }
   cand.sort((a, b) => b.score - a.score);
   const keep = cand.slice(0, unfold.node ? 36 : MAX_CARDS);
+  // a card already on screen knows its real width; the estimate is only for
+  // its first frame. A left-hanging card is placed by its right edge, so a
+  // wrong width left its tether short of the card or running into it.
+  for (const k of keep) { const r = cards.get(k.c.id); if (r && r.w) k.cardW = r.w; }
   const keepIds = new Set(keep.map((k) => k.c.id));
   for (const id of [...cards.keys()]) if (!keepIds.has(id)) dropCard(id);
 
@@ -2249,6 +2283,14 @@ function renderHUD() {
 
   for (const k of keep) {
     const rec = cards.get(k.c.id) || makeCard(k.c);
+    /* The layout above is solved afresh every frame, so a neighbour coming
+       close can push a card a few pixels in one frame. Ease the card's offset
+       from its own cell instead of its screen position: a pan or zoom moves
+       cell, tether and card together, exactly; only the layout glides. */
+    const ox = k.bx - k.p.x, oy = k.by - k.p.y;
+    if (rec.ox === undefined || rec.left !== k.left) { rec.ox = ox; rec.oy = oy; rec.left = k.left; }
+    rec.ox += (ox - rec.ox) * 0.22; rec.oy += (oy - rec.oy) * 0.22;
+    k.bx = k.p.x + rec.ox; k.by = k.p.y + rec.oy;
     const [r, g, b] = k.c.color;
     const rgb = `${(r * 255) | 0}, ${(g * 255) | 0}, ${(b * 255) | 0}`;
     const ex = k.left ? k.bx + k.cardW : k.bx;
@@ -2260,6 +2302,7 @@ function renderHUD() {
     rec.ret.style.setProperty('--card-rgb', rgb);
     rec.el.style.transform = `translate(${k.bx}px, ${k.by}px) translateY(-50%)`;
     rec.el.style.setProperty('--card-rgb', rgb);
+    if (!rec.w) rec.w = rec.el.offsetWidth;
     rec.el.classList.toggle('traced', focusPath.has(k.c.id) || k.c === sheetHot);
     rec.el.classList.toggle('dim', !!unfold.node && !unfold.set.has(k.c.node.key));
     rec.el.classList.toggle('open', unfold.node === k.c.node);
@@ -2268,21 +2311,27 @@ function renderHUD() {
 
 /* ---------- instrument readout ---------- */
 const UM_PER_UNIT = 400;
-const BAR_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
+const formatLength = (um) => {
+  const fmt = (v) => String(+v.toPrecision(3));
+  return um >= 1e9 ? fmt(um / 1e9) + ' km' : um >= 1e6 ? fmt(um / 1e6) + ' m'
+       : um >= 1e3 ? fmt(um / 1e3) + ' mm' : um >= 1 ? fmt(um) + ' µm' : fmt(um * 1e3) + ' nm';
+};
 const el = (id) => document.getElementById(id);
 
 function renderInstrument() {
   const H = innerHeight;
   const umPerPx = (camera.zoom * UM_PER_UNIT) / H;
   if (!Number.isFinite(umPerPx) || umPerPx <= 0) return;
-  let best = BAR_STEPS[0], bestErr = Infinity;
-  for (const st of BAR_STEPS) {
-    const px = st / umPerPx;
+  // the nearest 1-2-5 length to ~96 px, at whatever magnification
+  const dec = Math.pow(10, Math.floor(Math.log10(96 * umPerPx)));
+  let best = dec, bestErr = Infinity;
+  for (const m of [0.5, 1, 2, 5, 10]) {
+    const st = m * dec, px = st / umPerPx;
     const err = Math.abs(px - 96);
     if (err < bestErr && px < 200) { bestErr = err; best = st; }
   }
   el('scale-line').style.width = Math.round(best / umPerPx) + 'px';
-  el('scale-len').textContent = best >= 1000 ? (best / 1000) + ' mm' : best + ' µm';
+  el('scale-len').textContent = formatLength(best);
 
   const name = hoverCell && hoverCell.node && hoverCell.node.label ? hoverCell.node.label
              : hoverCell ? 'NEW GROWTH'
@@ -2439,7 +2488,7 @@ function frameNode(n) {
   fly = {
     cell: null, t: 0, toX, toY,
     fromX: camera.panX, fromY: camera.panY, fromZ: camera.userZoom,
-    toZ: Math.max(0.13, Math.min(4, z / Math.max(1e-3, camera.baseZoom))),
+    toZ: clampZoom(z / Math.max(1e-3, camera.baseZoom)),
   };
   camera.manual = true;
   touch.fling = false;
@@ -2682,7 +2731,8 @@ function renderHUDTouch() {
     /* The ring of projects is always named. An unfolded territory is not
        named all at once here: on a phone that is a pile of labels, and the
        sheet below already lists every page. The eyepiece names what it nears. */
-    const beside = !isLock && onScreen && c.node.depth <= 1 && !unfold.node;
+    const beside = !isLock && onScreen && c.node.depth <= 1 && !unfold.node &&
+                   (RAD[1] / camera.zoom) * innerHeight >= 60;
     if (!isLock && !beside && d > far) continue;
     let t = isLock ? 1 : 1 - smoothstep(near, far, d);
     if (beside) t = Math.max(t, 0.85);
@@ -2768,8 +2818,12 @@ function renderHUDTouch() {
   for (const k of keep) {
     const rec = cards.get(k.c.id) || makeCard(k.c);
     // ease toward the target so labels glide rather than snap when the set changes
-    if (rec.sx === undefined) { rec.sx = k.bx; rec.sy = k.by; }
-    rec.sx += (k.bx - rec.sx) * 0.35; rec.sy += (k.by - rec.sy) * 0.35;
+    // ease the offset from the anchor (the cell, or the eyepiece for the held
+    // label), so the slide moving carries labels rigidly and only layout glides
+    const axn = k.isLock ? cx : k.p.x, ayn = k.isLock ? cy : k.p.y;
+    if (rec.tox === undefined || rec.tlock !== k.isLock) { rec.tox = k.bx - axn; rec.toy = k.by - ayn; rec.tlock = k.isLock; }
+    rec.tox += (k.bx - axn - rec.tox) * 0.35; rec.toy += (k.by - ayn - rec.toy) * 0.35;
+    rec.sx = axn + rec.tox; rec.sy = ayn + rec.toy;
     const [r, g, b] = k.c.color;
     const rgb = `${(r * 255) | 0}, ${(g * 255) | 0}, ${(b * 255) | 0}`;
     const op = k.isLock ? 1 : Math.pow(k.t, 0.8);
@@ -2960,7 +3014,7 @@ function startFly(cell) {
     cell, t: 0,
     fromX: camera.panX, fromY: camera.panY,
     fromZ: camera.userZoom,
-    toZ: Math.min(camera.userZoom, Math.max(0.13, Math.min(4, want))),
+    toZ: Math.min(camera.userZoom, clampZoom(want)),
   };
   camera.manual = true;
   touch.fling = false;
@@ -3106,17 +3160,20 @@ function setupInputs() {
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
       if (pinchDist > 8 && d > 8) {
+        // fingers keep most of their 1:1 feel; speed bends it gently
+        const k = Math.log(pinchDist / d);
+        const f = Math.exp(k * zoomGain(Math.abs(k), 1.2, 0.5, 0.45, 4));
         if (touch.on) {
           // zoom about the crosshair so the held cell stays put; the fingers'
           // midpoint still carries the slide
-          zoomAbout(EYE.x, EYE.y, pinchDist / d);
+          zoomAbout(EYE.x, EYE.y, f);
           if (pinchMid) {
             camera.panX -= ((mx - pinchMid.x) / innerHeight) * camera.zoom;
             camera.panY += ((my - pinchMid.y) / innerHeight) * camera.zoom;
           }
         } else {
           // anchor the pinch on the midpoint between the fingers
-          zoomAbout(mx, my, pinchDist / d);
+          zoomAbout(mx, my, f);
         }
       }
       pinchDist = d;
@@ -3194,7 +3251,11 @@ function setupInputs() {
     if (e.target.closest && e.target.closest('#find')) return;
     e.preventDefault();
     fly = null;
-    zoomAbout(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0016));
+    // lines and pages are normalised to pixels; a trackpad pinch arrives as a
+    // ctrl-wheel with much smaller deltas
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    const k = dy * (e.ctrlKey ? 0.01 : 0.0016);
+    zoomAbout(e.clientX, e.clientY, Math.exp(k * zoomGain(Math.abs(k), 1.5, 0.9, 0.15, 12)));
   }, { passive: false });
 
   // find: "/" opens it from anywhere, arrows choose, Enter flies, Esc closes

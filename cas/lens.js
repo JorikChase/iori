@@ -10,7 +10,7 @@
   const FS = `#version 300 es
   precision highp float;
   uniform sampler2D uTex; uniform vec2 uC; uniform float uR; uniform mat3 uRot; uniform vec3 uF; uniform float uT; uniform float uDark;
-  uniform float uDisp; uniform float uKey; uniform vec3 uBg; uniform float uSeed; uniform float uInv; uniform float uClear; uniform float uVib;
+  uniform float uDisp; uniform float uKey; uniform vec3 uBg; uniform float uSeed; uniform float uInv; uniform float uClear; uniform float uVib; uniform float uVol; uniform int uPlanes; uniform float uTiles; uniform float uPupil; uniform vec2 uGrid;   // views mode: atlas columns (azimuths) and rows (elevations 10..64 degrees)
   out vec4 o;
   const int NS = 8; const int NL = 7; const float PI = 3.14159265;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -47,6 +47,83 @@
     }
     return c;
   }
+  // the work as crossed planes (data-vol="cross"): uPlanes planes through the object's vertical axis, each showing its own tile of
+  // the texture (a uTiles x uTiles atlas of variations), slowly turning; composited front to back, so it holds up from every angle
+  vec3 crossv(vec3 P, vec3 T, float texit, out float trans) {
+    vec3 Po = uRot * P, To = uRot * T; float ts[6]; vec4 cs[6]; int n = 0;
+    for (int k = 0; k < 6; k++) {
+      if (k >= uPlanes) break;
+      float th = 3.14159265 * float(k) / float(uPlanes) + uT * 0.05 + uSeed;
+      vec3 nk = vec3(cos(th), 0.0, sin(th)), tk = vec3(-sin(th), 0.0, cos(th));
+      float dn = dot(To, nk); if (abs(dn) < 1e-4) continue;
+      float t = -dot(Po, nk) / dn; if (t < 0.0 || t > texit) continue;
+      vec3 q = Po + To * t; vec2 pc = vec2(dot(q, tk), q.y); vec2 uv = pc * 0.5 + 0.5;
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
+      float tile = mod(float(k), uTiles * uTiles); vec2 to = vec2(mod(tile, uTiles), floor(tile / uTiles)) / uTiles;
+      vec2 tuv = to + clamp(vec2(uv.x, 1.0 - uv.y), 0.004, 0.996) / uTiles;
+      vec3 s = texture(uTex, tuv).rgb; float L = dot(s, vec3(0.299, 0.587, 0.114));
+      float a = (uKey < 1.5 ? smoothstep(0.03, 0.32, uKey < 0.5 ? L : 1.0 - L) : 1.0) * smoothstep(1.0, 0.82, length(pc));
+      if (a < 0.003) continue;
+      vec4 v = vec4(s * a, a); int j = n;                       // insertion by depth
+      for (int m = 5; m > 0; m--) { if (m > n) continue; if (ts[m - 1] > t) { ts[m] = ts[m - 1]; cs[m] = cs[m - 1]; j = m - 1; } else break; }
+      ts[j] = t; cs[j] = v; n++;
+    }
+    vec3 c = vec3(0.0); trans = 1.0;
+    for (int k = 0; k < 6; k++) { if (k >= n) break; c += trans * cs[k].rgb; trans *= 1.0 - cs[k].a; }
+    return c;
+  }
+  // the iris as one disc on the sphere's great circle (data-vol="disc"): it turns with the ball; the pupil's size is uPupil
+  // (1 = as photographed), remapped radially so the iris around it stretches or gathers like a real one
+  vec3 discv(vec3 P, vec3 T, float texit, out float trans) {
+    vec3 Po = uRot * P, To = uRot * T; trans = 1.0;
+    if (abs(To.z) < 1e-5) return vec3(0.0);
+    float t = -Po.z / To.z; if (t < 0.0 || t > texit) return vec3(0.0);
+    vec3 q = Po + To * t; float rho = length(q.xy); if (rho > 0.995) return vec3(0.0);
+    const float p0 = 0.36; float p1 = clamp(p0 * uPupil, 0.08, 0.8);
+    float rt = rho < p1 ? rho * p0 / p1 : p0 + (rho - p1) * (1.0 - p0) / (1.0 - p1);
+    vec2 d = rho > 1e-5 ? q.xy / rho : vec2(1.0, 0.0); vec2 uv = 0.5 + 0.5 * rt * d;
+    vec3 s = texture(uTex, vec2(uv.x, 1.0 - uv.y)).rgb; float L = dot(s, vec3(0.299, 0.587, 0.114));
+    float a = smoothstep(0.03, 0.30, 1.0 - L) * smoothstep(0.995, 0.97, rho);
+    trans = 1.0 - a; return s * a;
+  }
+  // the fire as nested shells (data-vol="shells"): each shell shows its own flame (a tile of the atlas), turning on the object's
+  // vertical axis in alternate directions; front and back of every shell, composited by depth
+  vec3 shellv(vec3 P, vec3 T, float texit, out float trans) {
+    vec3 Po = uRot * P, To = uRot * T; float ts[6]; vec4 cs[6]; int n = 0;
+    for (int k = 0; k < 3; k++) {
+      float rad = 0.40 + 0.20 * float(k), b = dot(Po, To), c = dot(Po, Po) - rad * rad, h = b * b - c; if (h <= 0.0) continue;
+      for (int e = 0; e < 2; e++) {
+        float t = -b + (e == 0 ? -1.0 : 1.0) * sqrt(h); if (t < 0.0 || t > texit) continue;
+        vec3 q = Po + To * t; float ang = uT * (0.09 + 0.04 * float(k)) * (k == 1 ? -1.0 : 1.0) + float(k) * 2.1 + uSeed;
+        vec2 xz = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * q.xz; vec2 uv = vec2(xz.x, q.y) / rad * 0.5 + 0.5;
+        float tile = mod(float(k), uTiles * uTiles); vec2 to = vec2(mod(tile, uTiles), floor(tile / uTiles)) / uTiles;
+        vec3 s = texture(uTex, to + clamp(vec2(uv.x, 1.0 - uv.y), 0.004, 0.996) / uTiles).rgb; float L = dot(s, vec3(0.299, 0.587, 0.114));
+        float a = smoothstep(0.03, 0.32, L) * (e == 0 ? 0.9 : 0.55); if (a < 0.003) continue;
+        vec4 v = vec4(s * a, a); int j = n;
+        for (int m = 5; m > 0; m--) { if (m > n) continue; if (ts[m - 1] > t) { ts[m] = ts[m - 1]; cs[m] = cs[m - 1]; j = m - 1; } else break; }
+        ts[j] = t; cs[j] = v; n++;
+      }
+    }
+    vec3 c = vec3(0.0); trans = 1.0;
+    for (int k = 0; k < 6; k++) { if (k >= n) break; c += trans * cs[k].rgb; trans *= 1.0 - cs[k].a; }
+    return c;
+  }
+  // a model seen from many angles (data-vol="views"): the atlas holds renders around the object's vertical axis (columns) at
+  // several elevations (rows); the ray's direction in the object's frame picks the four nearest renders, blended, on a billboard
+  // through the centre facing the ray, so the model turns as the ball turns
+  vec4 viewTile(float col, float row, vec2 uv) { vec2 cell = vec2(mod(col, uGrid.x), row); return texture(uTex, (cell + clamp(vec2(uv.x, 1.0 - uv.y), 0.003, 0.997)) / uGrid); }
+  vec3 viewv(vec3 P, vec3 T, float texit, out float trans) {
+    vec3 Po = uRot * P, To = normalize(uRot * T), vd = -To; trans = 1.0;
+    float t = -dot(Po, To); if (t < 0.0 || t > texit) return vec3(0.0);
+    vec3 q = Po + To * t; vec3 up = abs(vd.y) > 0.98 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+    vec3 rt = normalize(cross(up, vd)), ub = cross(vd, rt); vec2 uv = vec2(dot(q, rt), dot(q, ub)) / 0.97 * 0.5 + 0.5;
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.0);
+    float az = atan(vd.x, vd.z) / 6.2831853 * uGrid.x; if (az < 0.0) az += uGrid.x;
+    float el = clamp((degrees(asin(clamp(vd.y, -1.0, 1.0))) - 10.0) / 54.0 * (uGrid.y - 1.0), 0.0, uGrid.y - 1.0);
+    float a0 = floor(az), fa = az - a0, e0 = floor(el), fe = el - e0, e1 = min(e0 + 1.0, uGrid.y - 1.0);
+    vec4 v = mix(mix(viewTile(a0, e0, uv), viewTile(a0 + 1.0, e0, uv), fa), mix(viewTile(a0, e1, uv), viewTile(a0 + 1.0, e1, uv), fa), fe);
+    trans = 1.0 - v.a; return v.rgb * v.a;
+  }
   void main() {
     vec2 p = (gl_FragCoord.xy - uC) / uR; float r2 = dot(p, p);
     if (r2 > 1.0) discard;
@@ -59,7 +136,7 @@
       float n = 1.44 + 0.0095 / (lum * lum) * uDisp;           // Cauchy; uDisp scales the dispersion (1 = crown glass)
       vec3 T = refract(V, N, 1.0 / n);
       float texit = -2.0 * dot(N, T);
-      float tr; vec3 c = volume(N, T, texit, tr);
+      float tr; vec3 c = uVol > 3.5 ? viewv(N, T, texit, tr) : uVol > 2.5 ? shellv(N, T, texit, tr) : uVol > 1.5 ? discv(N, T, texit, tr) : uVol > 0.5 ? crossv(N, T, texit, tr) : volume(N, T, texit, tr);
       c = mix(c, (1.0 - tr) - c, uInv);                        // under the ground: the work inverts (premultiplied), the clear glass does not
       vec3 X = N + T * texit; vec3 Tout = refract(T, -X, n);   // through the back surface: the page, bent and absorbed
       if (dot(Tout, Tout) < 0.5) Tout = reflect(T, -X);
@@ -139,6 +216,39 @@
     if (uMode == 0) o = acc / float(NS);
     else { vec4 c = vec4(0.0); for (int k = 0; k < 8; k++) { if (k >= uN) break; vec4 s = sep[k] / float(NS); c += (1.0 - c.a) * s; } o = c; }
   }`;
+  // A wormhole (opt.wormhole): two mouths of one Ellis wormhole, throat radius a. Each pixel near a mouth is a ray from the
+  // (orthographic) camera passing the mouth at impact parameter b. Outside the throat (b > a) it is bent toward the mouth by
+  // alpha = 2K(a/b) - pi and lands on the table behind it, Z = 2a below; inside (b < a) it goes through and leaves the other
+  // mouth turned by phi = 2(b/a)K(b/a). K is the complete elliptic integral (by the arithmetic-geometric mean). The table is
+  // drawn here from its own geometry (paper and grid, through the page's isometric view and fisheye), so far from the mouths
+  // it matches the page's grid exactly; rays that turn past 90 degrees see the paper. Ray optics, no colour shift.
+  const WORM_FS = `#version 300 es
+  precision highp float;
+  uniform vec3 uM[2]; uniform float uZ; uniform vec2 uF; uniform float uD; uniform float uMag;
+  uniform vec2 uIC; uniform float uT; uniform float uC30; uniform float uS30; uniform float uG; uniform vec3 uPaper; uniform vec4 uInk; uniform float uH;
+  out vec4 o;
+  float K(float k) { float a = 1.0, b = sqrt(max(1e-9, 1.0 - k * k)); for (int i = 0; i < 6; i++) { float an = 0.5 * (a + b); b = sqrt(a * b); a = an; } return 1.5707963 / a; }
+  vec2 unlens(vec2 s) { vec2 d = s - uF; float l = length(d); if (l < 1e-4) return s; float x = min(l / (uD * uMag), 0.999); return uF + d / l * (-uD * log(1.0 - x)); }
+  vec3 table(vec2 s) {                              // screen (y down) -> paper and grid at that point of the table
+    vec2 q = unlens(s); float a = (q.x - uIC.x) / uC30, b = (q.y - uIC.y) / uS30; vec2 uv = vec2((a + b) * 0.5 + uT * 0.5, (b - a) * 0.5 + uT * 0.5);
+    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > uT || uv.y > uT) return uPaper;
+    vec2 g = uv / uT * uG; vec2 f = abs(fract(g + 0.5) - 0.5) * uT / uG;     // distance to the nearest grid line, in table px
+    float w = 1.0 - smoothstep(0.35, 1.1, min(f.x, f.y) * 0.9); return mix(uPaper, uInk.rgb, w * uInk.a);
+  }
+  void main() {
+    vec2 s = vec2(gl_FragCoord.x, uH - gl_FragCoord.y);
+    for (int m = 0; m < 2; m++) {
+      vec2 c = uM[m].xy; float A = uM[m].z; vec2 d = s - c; float b = length(d); if (b > A * 4.0) continue;
+      vec2 dir = b > 1e-4 ? d / b : vec2(1.0, 0.0); vec3 col;
+      if (b > A) { float al = 2.0 * K(A / b) - 3.14159265;                       // bent toward the mouth, lands behind it
+        col = al > 1.5 ? uPaper : table(c + dir * (b - uZ * tan(al))); }
+      else { float ph = 2.0 * (b / A) * K(b / A);                                 // through the throat: out of the other mouth, turned by phi
+        vec2 c2 = uM[1 - m].xy; col = ph > 1.5 ? uPaper : table(c2 - dir * uZ * tan(ph)); }
+      float edge = smoothstep(A * 4.0, A * 3.4, b);                                // blend into the page's own grid far out
+      o = vec4(col * edge, edge); return;
+    }
+    discard;
+  }`;
   function mount(els, opt = {}) {
     const cv = document.getElementById('lens') || Object.assign(document.body.appendChild(document.createElement('canvas')), { id: 'lens' });
     const gl = cv.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
@@ -147,8 +257,11 @@
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = n => gl.getUniformLocation(pr, n); const uClear = U('uClear'), uVib = U('uVib'), uC = U('uC'), uR = U('uR'), uRot = U('uRot'), uT = U('uT'), uDark = U('uDark'), uDisp = U('uDisp'), uF = U('uF'), uKey = U('uKey'), uBg = U('uBg'), uSeed = U('uSeed'), uInv = U('uInv');
+    const U = n => gl.getUniformLocation(pr, n); const uClear = U('uClear'), uVib = U('uVib'), uVol = U('uVol'), uPlanes = U('uPlanes'), uTiles = U('uTiles'), uPupil = U('uPupil'), uGrid = U('uGrid'), uC = U('uC'), uR = U('uR'), uRot = U('uRot'), uT = U('uT'), uDark = U('uDark'), uDisp = U('uDisp'), uF = U('uF'), uKey = U('uKey'), uBg = U('uBg'), uSeed = U('uSeed'), uInv = U('uInv');
     gl.enable(gl.SCISSOR_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    let WP = null;                     // the wormhole pass (opt.wormhole)
+    if (opt.wormhole) { const wp = gl.createProgram(); gl.attachShader(wp, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(wp, sh(gl.FRAGMENT_SHADER, WORM_FS)); gl.linkProgram(wp);
+      if (!gl.getProgramParameter(wp, gl.LINK_STATUS)) throw gl.getProgramInfoLog(wp); WP = { wp, U: n => gl.getUniformLocation(wp, n) }; }
     let D = null;                      // the depth-of-field pass, when opt.dof is given ({ ap, exp, focus() } read every frame)
     if (opt.dof) {
       const dp = gl.createProgram(); gl.attachShader(dp, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(dp, sh(gl.FRAGMENT_SHADER, DOF_FS)); gl.linkProgram(dp);
@@ -164,7 +277,7 @@
         gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); dirty = true; };
       im.src = el.dataset.tex;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
-      return { el, tx, look: [0, 0, 1], key: { black: 0, white: 1, none: 2 }[el.dataset.key || 'none'], seed: Math.random() * 6.28 };
+      return { el, tx, vol: { cross: 1, disc: 2, shells: 3, views: 4 }[el.dataset.vol] || 0, grid: [+(el.dataset.cols || 8), +(el.dataset.rows || 4)], planes: +(el.dataset.planes || 3), tiles: +(el.dataset.tiles || 1), look: [0, 0, 1], key: { black: 0, white: 1, none: 2 }[el.dataset.key || 'none'], seed: Math.random() * 6.28 };
     });
     let px = innerWidth / 2, py = innerHeight / 2, lastMove = performance.now(), frames = 0, fpsT = performance.now();
     const move = e => { px = e.clientX; py = e.clientY; lastMove = performance.now(); dirty = true; };
@@ -212,7 +325,7 @@
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tx);
         let gx = cx * dpr, gy = (innerHeight - cy) * dpr, ti = null;
         if (D) { const i = D.list.length; if (i >= 8) continue; ti = [(i % 4) * D.TS, Math.floor(i / 4) * D.TS]; gx = ti[0] + D.TS / 2; gy = ti[1] + D.TS / 2; }
-        gl.uniform2f(uC, gx, gy); gl.uniform1f(uR, R * dpr); gl.uniformMatrix3fv(uRot, false, s.el._roll ? s.rot : basis(s.look)); gl.uniform3f(uF, ...s.look); gl.uniform1f(uKey, s.key); gl.uniform1f(uSeed, s.seed); gl.uniform1f(uInv, s.el._inv || 0); gl.uniform1f(uVib, s.el._vib || 0);
+        gl.uniform2f(uC, gx, gy); gl.uniform1f(uR, R * dpr); gl.uniformMatrix3fv(uRot, false, s.el._roll ? s.rot : basis(s.look)); gl.uniform3f(uF, ...s.look); gl.uniform1f(uKey, s.key); gl.uniform1f(uSeed, s.seed); gl.uniform1f(uInv, s.el._inv || 0); gl.uniform1f(uVib, s.el._vib || 0); gl.uniform1f(uVol, s.vol); gl.uniform1i(uPlanes, s.planes); gl.uniform1f(uTiles, s.tiles); gl.uniform1f(uPupil, s.el._pupil || 1); gl.uniform2f(uGrid, s.grid[0], s.grid[1]);
         gl.scissor(Math.floor(gx - R * dpr) - 1, Math.floor(gy - R * dpr) - 1, Math.ceil(2 * R * dpr) + 2, Math.ceil(2 * R * dpr) + 2);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         if (D) { const c = s.el._clip; D.list.push([cx * dpr, (innerHeight - cy) * dpr, R * dpr, (s.el._z || 0) * dpr, ti[0], ti[1], c ? [c[0] * dpr, (innerHeight - c[1]) * dpr, c[2] * dpr, c[3] * dpr] : [0, 0, 0, 0]]); }
@@ -220,7 +333,13 @@
       if (D) {                         // the pass: atlas -> screen through the virtual pupil
         const o = opt.dof, L = D.list.slice(0, 8).sort((p, q) => q[3] - p[3]), n = L.length, Sx = new Float32Array(32), Tx = new Float32Array(16), Cx = new Float32Array(32);
         L.forEach((v, i) => { Sx.set(v.slice(0, 4), i * 4); Tx.set([v[4], v[5]], i * 2); Cx.set(v[6], i * 4); });
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(D.dp); gl.viewport(0, 0, W, H); gl.scissor(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.scissor(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT);
+        if (WP) { const w = opt.wormhole(); if (w) { gl.useProgram(WP.wp); const u = WP.U;
+          gl.uniform3fv(u('uM'), new Float32Array([w.m[0][0] * dpr, w.m[0][1] * dpr, w.m[0][2] * dpr, w.m[1][0] * dpr, w.m[1][1] * dpr, w.m[1][2] * dpr]));
+          gl.uniform1f(u('uZ'), w.z * dpr); gl.uniform2f(u('uF'), w.fx * dpr, w.fy * dpr); gl.uniform1f(u('uD'), w.D * dpr); gl.uniform1f(u('uMag'), w.mag);
+          gl.uniform2f(u('uIC'), w.cx * dpr, w.cy * dpr); gl.uniform1f(u('uT'), w.T * dpr); gl.uniform1f(u('uC30'), w.c30); gl.uniform1f(u('uS30'), w.s30); gl.uniform1f(u('uG'), w.G);
+          gl.uniform3f(u('uPaper'), ...w.paper); gl.uniform4f(u('uInk'), ...w.ink); gl.uniform1f(u('uH'), H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+        gl.useProgram(D.dp);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, D.fbt);
         const ap = (o.ap ?? 14) * dpr, ex = (o.exp ?? 0.012) / dpr, foc = (o.focus ? o.focus() : 0) * dpr;
         gl.uniform1i(D.u.atlas, 0); gl.uniform2f(D.u.as, D.w, D.h); gl.uniform1f(D.u.ts, D.TS); gl.uniform1i(D.u.n, n);

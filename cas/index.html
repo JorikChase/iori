@@ -79,7 +79,7 @@
          white-space: nowrap; transform: translate(14px, 14px); opacity: 0; transition: opacity .15s; }
   .tag.on { opacity: 1; }
   canvas#lens { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
-  .player { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #0b0b0be8; padding: 4vw; }
+  .player { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: #0b0b0be8; padding: 4vw; }
   .player[hidden] { display: none; }
   .player .fr { width: min(100%, calc((100dvh - 8vw) * 16 / 9)); aspect-ratio: 16 / 9; background: #000; }
   .player iframe { width: 100%; height: 100%; border: 0; }
@@ -137,6 +137,7 @@ const M = [...box.querySelectorAll('.m')].map(el => ({ el, tex: el.querySelector
   R: new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), sx: 0, sy: 0, ss: 1 }));
 M.forEach(b => { b.tex._roll = new Float32Array(9); }); M[1].heavy = 1.4;   // the iris: a disc on the great circle, rolling like any ball, barely weighted
 M[2].heavy = 60; M[2].upAxis = 1;
+[4, 5, 3].forEach((i, k) => { M[i].parked = true; M[i].slot = k; });   // iori.me, 3die.fr, fractal engine wait in a row at the bottom right until a wormhole mouth swallows them
 M[0].heavy = 4; M[0].upAxis = 1;   // the devlog holds the 3D feather: weighted to stay mostly upright, so it is seen from the angles it was rendered at   // the fire: weighted so its flames try to burn upright (object y toward the table's normal)
 const C30 = Math.SQRT1_2, S30 = 0.4082;          // true isometric: a sphere of radius r and a floor circle of radius r share their width
 // the table's axes in the lens's world frame (x right, y up, z to the viewer): isometric
@@ -195,6 +196,7 @@ function step(dt, now) {
   { const o = mirror(), dm = Math.hypot(hole[0] - o[0], hole[1] - o[1]), touch = tor.rb * 7; const t = Math.min(1, Math.max(0, (dm - touch * 0.35) / (touch * 0.65))); neut = t * t * (3 - 2 * t); }   // the mouths neutralise each other as they touch
   const s = P.wellS * tor.rb, A = P.wellA * tor.rb * neut;
   for (const b of M) {
+    if (b.parked) { b.vu = b.vv = 0; continue; }
     b.st = b.st || 'free'; b.cool = Math.max(0, (b.cool || 0) - dt); b.h = b.h || 0;
     const pu = b.u, pv = b.v, ph = b.h;
     if (b.st === 'free') {
@@ -238,7 +240,7 @@ function step(dt, now) {
     if (sp > 1e-3 && sp < 1e5) { const wx = n[1] * vz - n[2] * vy, wy = n[2] * vx - n[0] * vz, wz = n[0] * vy - n[1] * vx, wl = Math.hypot(wx, wy, wz); if (wl > 1e-6) rotate(b.R, wx / wl, wy / wl, wz / wl, sp * dt / b.r); }
   }
   for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
-    const a = M[i], c = M[j]; if (a.st !== 'free' || c.st !== 'free') continue;
+    const a = M[i], c = M[j]; if (a.st !== 'free' || c.st !== 'free' || a.parked || c.parked) continue;
     const du = c.u - a.u, dv = c.v - a.v, d = Math.hypot(du, dv) || 1e-6, o = a.r + c.r - d; if (o <= 0) continue;
     const nu = du / d, nv = dv / d, ia = 1 / a.m, ic = 1 / c.m, im = ia + ic;
     a.u -= nu * o * ia / im; a.v -= nv * o * ia / im; c.u += nu * o * ic / im; c.v += nv * o * ic / im;
@@ -253,7 +255,7 @@ let acc = 0, prev = performance.now(), nO = 0; const SUB = 1 / 240;
 let tau = 1, simT = 0, hov = null;          // time's speed: slows as the pointer nears a sphere's centre (where its surface faces you) and stops on it
 function tick(now) {
   const real = Math.min(0.05, (now - prev) / 1000); prev = now;
-  { let tgt = 1; hov = null; if (ptr && lastPtr > -1e8) for (const b of M) { if (b.st && b.st !== 'free') continue; const R = b.r * b.ss, d = Math.hypot(ptr.x - b.sx, ptr.y - b.sy); if (d < R) hov = b;   // held while the pointer is over the page, moving or still
+  { let tgt = 1; hov = null; if (ptr && lastPtr > -1e8) for (const b of M) { if (b.st && b.st !== 'free' || b.parked) continue; const R = b.r * b.ss, d = Math.hypot(ptr.x - b.sx, ptr.y - b.sy); if (d < R) hov = b;   // held while the pointer is over the page, moving or still
       if (d < R) tgt = Math.min(tgt, d < R * 0.15 ? 0 : Math.pow((d - R * 0.15) / (R * 0.85), 1.2)); }   // the innermost 15%: time stands still
     tau += (tgt - tau) * Math.min(1, real * 8); if (tau < 0.002) tau = 0; }
   acc += real * tau; simT += real * tau;
@@ -263,12 +265,18 @@ function tick(now) {
   if (hole && lastHole) { const du = hole[0] - lastHole[0], dv = hole[1] - lastHole[1]; if (Math.hypot(du, dv) > 2) { ptrV.u = du; ptrV.v = dv; } } lastHole = hole && hole.slice();
   cap = null;
   if (!cap && active) { let bd = 1e9; for (const b of M) { const d = Math.hypot(ptr.x - b.sx, ptr.y - b.sy); if (d < b.r * b.ss && d < bd) { bd = d; cap = b; } } }
+  // a parked ball is swallowed when a wormhole mouth reaches it: into the singularity, out of the other mouth onto the table
+  { const w = WORM(); if (w) for (const b of M) { if (!b.parked) continue;
+      for (let k = 0; k < 2; k++) { const mth = w.m[k]; if (Math.hypot(mth[0] - b.sx, mth[1] - b.sy) < b.r * b.ss * 0.9 + mth[2] * 0.6) {
+        const c = k === 0 ? hole : mirror(); b.parked = false; b.st = 'fall'; b.t = 0; b.hu = c[0]; b.hv = c[1]; b.h0 = 0; b.h = 0; b.vh = 0; b.to = k === 0 ? 1 : 0;
+        const t = unIso(b.sx, b.sy); b.u = t[0]; b.v = t[1]; b.vu = b.vv = 0; break; } } } }
   while (acc >= SUB) { step(SUB, now); acc -= SUB; }
   if (++nO % 30 === 0) M.forEach(b => ortho(b.R));
   const front = M.filter(b => !b.st || b.st === 'free').reduce((f, b) => (!f || b.u + b.v > f.u + f.v ? b : f), null);   // nearest the camera
   for (const b of M) {
     let sc = 1; if (b.st && b.st !== 'free') { const deep = b.h0 - 4 * b.r; sc = Math.min(1, Math.max(0, (b.h - deep) / (b.h0 - deep))); sc = sc * sc * (3 - 2 * sc); }   // through the singularity: 1 -> 0 -> 1
-    const [x0, y0] = iso(b.u, b.v, 0), [x, y, s] = lens(x0, y0), ss = s * sc, d = Math.max(0.5, 2 * b.r * ss);
+    let [x0, y0] = iso(b.u, b.v, 0), [x, y, s] = lens(x0, y0), ss = s * sc, d = Math.max(0.5, 2 * b.r * ss);
+    if (b.parked) { ss = 0.92; d = 2 * b.r * ss; x = W - (W < 760 ? 52 : 34) - b.r * ss - (2 - b.slot) * (2 * b.r * ss + 26); y = (W < 760 ? desc.offsetTop - 30 : H - 50) - b.r * ss; }   // the row, bottom right (on a phone, just above the text)
     b.sx = x; b.sy = y; b.ss = ss;
     b.el.style.setProperty('--d', d.toFixed(1) + 'px'); b.el.style.transform = `translate(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px)`;
     b.el.style.zIndex = (b.h || 0) < 0 ? 0 : Math.round(y);
@@ -287,7 +295,8 @@ function tick(now) {
     b.tex._vib = (b === front ? 0.32 : 0) + 0.14 * pk;
     b.el.querySelector('.lab').style.visibility = b.st && b.st !== 'free' ? 'hidden' : '';   // no name without its ball (in the tunnel)
     if (b === M[1]) { if (!(b.pupilAt > simT)) { b.pupilT = 0.75 + Math.random() * 0.6; b.pupilAt = simT + 4 + Math.random() * 7; } b.pupil = (b.pupil || 1) + ((b.pupilT || 1) - (b.pupil || 1)) * Math.min(1, real * 0.6); b.tex._pupil = b.pupil; }
-    b.tex._roll.set(b.R); b.tex._inv = b.inv || 0; b.tex.dataset.z = (y / 10000 - ((b.h || 0) < 0 ? 10 : 0)).toFixed(4);     // far first, sunk under everything
+    if (b.parked) b.tex._roll = null; else { if (!b.tex._roll) b.tex._roll = new Float32Array(9); b.tex._roll.set(b.R); }   // parked: it only turns to look at the cursor
+    b.tex._inv = b.inv || 0; b.tex.dataset.z = (y / 10000 - ((b.h || 0) < 0 ? 10 : 0)).toFixed(4);     // far first, sunk under everything
   }
   // hairlines: the table edge and grid, the neighbour links and the hole, all through the lens
   let svg = '';
@@ -319,7 +328,7 @@ requestAnimationFrame(tick);
 window.__M = { get tau() { return tau; }, M, P, get ptr() { return ptr; }, get cap() { return cap; } };
 const player = document.getElementById('player'), fr = document.getElementById('fr');
 document.getElementById('play').onclick = () => {
-  fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/cfYZeHyg-UE?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="devlog" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
+  fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/cfYZeHyg-UE?rel=0&modestbranding=1&playsinline=1" title="devlog" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
   player.hidden = false; document.getElementById('px').focus();
 };
 const shut = () => { player.hidden = true; fr.innerHTML = ''; };

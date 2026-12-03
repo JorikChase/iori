@@ -356,6 +356,35 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.7), 0 0 16px rgba(255, 230, 0, 0.45);
         }
 
+        /* ---------- pan + zoom pad ----------
+           Flat and in the page: the same yellow hairline as the corner
+           buttons, no blur, no glow. Larger under a finger. */
+        #nav-pad {
+            position: absolute; right: 20px; bottom: 56px; z-index: 14;
+            display: grid; gap: 2px;
+            grid-template-columns: repeat(3, var(--np)) 8px var(--np);
+            grid-template-rows: repeat(3, var(--np));
+            --np: 28px;
+        }
+        #nav-pad button {
+            all: unset; box-sizing: border-box; width: var(--np); height: var(--np);
+            display: grid; place-items: center; cursor: pointer;
+            background: rgba(8, 10, 14, 0.78); color: #FFE600;
+            border: 1px solid rgba(255, 230, 0, 0.35);
+            font-family: monospace; font-size: 12px; line-height: 1;
+        }
+        #nav-pad button:hover, #nav-pad button.on { border-color: #FFE600; background: rgba(255, 230, 0, 0.14); }
+        #nav-pad button:focus-visible { outline: 1px solid #FFE600; outline-offset: 2px; }
+        #nav-pad [data-pan="0,1"]  { grid-area: 1 / 2; }
+        #nav-pad [data-pan="-1,0"] { grid-area: 2 / 1; }
+        #nav-pad .home             { grid-area: 2 / 2; }
+        #nav-pad [data-pan="1,0"]  { grid-area: 2 / 3; }
+        #nav-pad [data-pan="0,-1"] { grid-area: 3 / 2; }
+        #nav-pad [data-zoom="1"]   { grid-area: 1 / 5; font-size: 15px; }
+        #nav-pad [data-zoom="-1"]  { grid-area: 3 / 5; font-size: 15px; }
+        @media (pointer: coarse) { #nav-pad { --np: 40px; bottom: 58px; } }
+        @media (max-width: 699px) { body.unfolded #nav-pad { display: none; } }
+
         /* ---------- unfold ----------
            A project's label carries a + that unfolds its territory; the sheet
            lists what is inside, a line on each. Left on a desktop, a bottom
@@ -461,9 +490,18 @@
     </svg>
     <div id="hud-labels"></div>
 
+    <div id="nav-pad" role="group" aria-label="Move and zoom the map">
+        <button type="button" data-pan="0,1" aria-label="Pan up">&uarr;</button>
+        <button type="button" data-pan="-1,0" aria-label="Pan left">&larr;</button>
+        <button type="button" class="home" aria-label="Show the whole map">&#9675;</button>
+        <button type="button" data-pan="1,0" aria-label="Pan right">&rarr;</button>
+        <button type="button" data-pan="0,-1" aria-label="Pan down">&darr;</button>
+        <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="-1" aria-label="Zoom out">&minus;</button>
+    </div>
     <div id="scale-bar"><div id="scale-line"></div><span id="scale-len">50 µm</span></div>
     <div id="live-readout"></div>
-    <div id="boot-hint">CLICK A PROJECT TO UNFOLD IT &middot; CLICK A LABEL TO OPEN IT &middot; DRAG TO PAN &middot; SCROLL TO ZOOM &middot; HOLD A CELL TO FEED IT &middot; ESC GOES BACK</div>
+    <div id="boot-hint">CLICK A PROJECT TO UNFOLD IT &middot; CLICK A LABEL TO OPEN IT &middot; DRAG, TWO FINGERS OR ARROWS TO PAN &middot; PINCH, WHEEL OR + &minus; TO ZOOM &middot; HOLD A CELL TO FEED IT &middot; ESC GOES BACK</div>
     <aside id="sheet" hidden aria-label="Pages in this project"></aside>
 
     <div id="find">
@@ -2198,6 +2236,7 @@ function renderHUD() {
   // whatever the search or the traced path has selected
   const cand = [];
   const box = sheetBox();
+  const pad = padRect();
   // pulled far back, the projects sit on one point: naming them all is a pile
   const collapsed = (RAD[1] / camera.zoom) * H < 60;
   for (const c of tissue) {
@@ -2278,6 +2317,8 @@ function renderHUD() {
     for (const k of keep) {
       k.bx = Math.max(box.left + 8, Math.min(W - k.cardW - 8, k.bx));
       k.by = Math.max(18, Math.min(H - 46, k.by));
+      // keep clear of the pan + zoom pad
+      if (pad && k.bx < pad.right + 6 && k.bx + k.cardW > pad.left - 6 && k.by + 12 > pad.top) k.by = pad.top - 14;
     }
   }
 
@@ -2567,6 +2608,99 @@ function setupSheet() {
   s.addEventListener('pointerleave', () => { sheetHot = null; });
 }
 
+/* ================= PAN + ZOOM PAD =================
+   For anyone without a wheel or a trackpad, or who does not think to drag:
+   a pan pad and + / -. A tap moves one step; holding keeps it going, faster
+   the longer it is held -- the same rule as the wheel, where the strength of
+   the gesture is the strength of the move. The arrow keys and + / - drive the
+   same presses from the keyboard. */
+const KEY_MOVES = {
+  ArrowUp: [[0, 1], 0], ArrowDown: [[0, -1], 0], ArrowLeft: [[-1, 0], 0], ArrowRight: [[1, 0], 0],
+  '+': [[0, 0], 1], '=': [[0, 0], 1], '-': [[0, 0], -1], '_': [[0, 0], -1],
+};
+const PAN_STEP = 0.22;                 // a tap pans this share of the view height
+const ZOOM_STEP = Math.log(1.45);      // a tap zooms by this factor
+const presses = new Map();             // source -> { pan: [x, y], zoom, t0 }
+const kick = { x: 0, y: 0, z: 0 };     // the tap step, still being eased in
+
+function pressStart(src, pan, zoom) {
+  if (presses.has(src)) return;
+  presses.set(src, { pan, zoom, t0: performance.now() });
+  kick.x += pan[0] * PAN_STEP; kick.y += pan[1] * PAN_STEP; kick.z += zoom * ZOOM_STEP;
+  fly = null; touch.fling = false;
+  camera.manual = true;
+}
+function pressEnd(src) { presses.delete(src); }
+const pressing = () => presses.size > 0 || Math.abs(kick.x) + Math.abs(kick.y) + Math.abs(kick.z) > 1e-3;
+
+function updatePresses(dt) {
+  let px = 0, py = 0, pz = 0;
+  // the tap: eased in over a few frames so it reads as a glide, not a jump
+  const a = 1 - Math.exp(-dt * 14);
+  px += kick.x * a; py += kick.y * a; pz += kick.z * a;
+  kick.x -= kick.x * a; kick.y -= kick.y * a; kick.z -= kick.z * a;
+  // the hold: after a beat it runs, and keeps accelerating for two seconds
+  const now = performance.now();
+  for (const pr of presses.values()) {
+    const held = (now - pr.t0) / 1000 - 0.22;
+    if (held <= 0) continue;
+    const rate = 1 + 2.6 * Math.min(held, 2);
+    px += pr.pan[0] * 0.75 * rate * dt;
+    py += pr.pan[1] * 0.75 * rate * dt;
+    pz += pr.zoom * 0.8 * rate * dt;
+  }
+  if (px || py) {
+    camera.panX += px * camera.zoom;
+    camera.panY += py * camera.zoom;
+  }
+  if (pz) zoomAbout(EYE.x, EYE.y, Math.exp(-pz));
+}
+
+/* Trackpad or mouse wheel? Browsers do not say. A trackpad scroll has a
+   sideways component or fractional, small deltas from its first event; a wheel
+   notch is a whole, large step (or counts in lines). The verdict holds for the
+   whole stream, momentum included, so a fling never turns into a zoom. */
+const wheelKind = { trackpad: false, t: 0 };
+function wheelIsTrackpad(e) {
+  const now = performance.now(), fresh = now - wheelKind.t > 350;
+  wheelKind.t = now;
+  const sign = e.deltaX !== 0 && Math.abs(e.deltaX) > 0.01;
+  if (fresh) {
+    wheelKind.trackpad = e.deltaMode === 0 &&
+      (sign || !Number.isInteger(e.deltaY) || Math.abs(e.deltaY) < 40);
+  } else if (sign && e.deltaMode === 0) wheelKind.trackpad = true;
+  return wheelKind.trackpad;
+}
+
+// where the pad is on screen, or null while it is hidden
+function padRect() {
+  const r = el('nav-pad').getBoundingClientRect();
+  return r.width ? r : null;
+}
+
+function setupPad() {
+  const pad = el('nav-pad');
+  for (const b of pad.querySelectorAll('button')) {
+    const src = 'pad:' + (b.dataset.pan || b.dataset.zoom || 'home');
+    const pan = b.dataset.pan ? b.dataset.pan.split(',').map(Number) : [0, 0];
+    const zoom = b.dataset.zoom ? +b.dataset.zoom : 0;
+    if (b.classList.contains('home')) { b.addEventListener('click', home); continue; }
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      b.setPointerCapture?.(e.pointerId);
+      b.classList.add('on');
+      pressStart(src, pan, zoom);
+    });
+    const end = () => { b.classList.remove('on'); pressEnd(src); };
+    b.addEventListener('pointerup', end);
+    b.addEventListener('pointercancel', end);
+    b.addEventListener('lostpointercapture', end);
+    // Enter / Space on a focused button: one step
+    b.addEventListener('click', (e) => { if (e.detail === 0) { pressStart(src, pan, zoom); pressEnd(src); } });
+  }
+  addEventListener('blur', () => presses.clear());
+}
+
 /* ================= INPUT ================= */
 function pickCell(wx, wy) {
   let near = null, nd = Infinity;
@@ -2665,7 +2799,7 @@ function updateTouch(dt) {
 
   // draw the slide so the held cell sits under the crosshair
   const T = touch.locked;
-  if (T && !pointer.seeding && !settling) {
+  if (T && !pointer.seeding && !settling && !pressing()) {
     /* While the finger moves the slide it is in charge; the pull only shows
        when it slows, which is what reads as a detent rather than glue. */
     const fingerSlow = performance.now() - touch.lastMoveT > 60 || Math.hypot(touch.vx, touch.vy) < 140;
@@ -2718,6 +2852,7 @@ const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b
 const CARD_H = 20;
 
 function renderHUDTouch() {
+  const pad = padRect();
   const W = innerWidth, H = innerHeight - sheetBox().bottom, cx = EYE.x, cy = EYE.y;
   const far = Math.min(W, H) * 0.44, near = 18;
   const R = touch.ringR;
@@ -2812,6 +2947,7 @@ function renderHUDTouch() {
     for (const k of keep) {
       k.bx = Math.max(8, Math.min(W - k.w - 8, k.bx));
       k.by = Math.max(18 + k.h / 2, Math.min(H - 52 - k.h / 2, k.by));
+      if (pad && k.bx < pad.right + 6 && k.bx + k.w > pad.left - 6 && k.by + k.h / 2 > pad.top - 4) k.by = pad.top - 6 - k.h / 2;
     }
   }
 
@@ -3095,13 +3231,14 @@ function setupInputs() {
 
   // the chrome sits inside the canvas container, so without this a click on a
   // button also reaches the stage and navigates to whatever cell was last hit
-  for (const id of ['find', 'index-toggle', 'site-index', 'scale-bar', 'live-readout', 'route-modal', 'sheet']) {
+  for (const id of ['find', 'index-toggle', 'site-index', 'scale-bar', 'live-readout', 'route-modal', 'sheet', 'nav-pad']) {
     const node = el(id);
     if (node) node.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
 
   setTouchMode(matchMedia('(hover: none) and (pointer: coarse)').matches);
   setupSheet();
+  setupPad();
   el('route-modal').addEventListener('click', cancelRoute);
 
   const track = (e) => {
@@ -3251,12 +3388,33 @@ function setupInputs() {
     if (e.target.closest && e.target.closest('#find')) return;
     e.preventDefault();
     fly = null;
-    // lines and pages are normalised to pixels; a trackpad pinch arrives as a
-    // ctrl-wheel with much smaller deltas
-    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-    const k = dy * (e.ctrlKey ? 0.01 : 0.0016);
-    zoomAbout(e.clientX, e.clientY, Math.exp(k * zoomGain(Math.abs(k), 1.5, 0.9, 0.15, 12)));
+    // lines and pages are normalised to pixels
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    const dx = e.deltaX * unit, dy = e.deltaY * unit;
+    if (e.ctrlKey) {
+      // a trackpad pinch arrives as a ctrl-wheel: zoom with the fingers, 1:1
+      zoomAbout(e.clientX, e.clientY, Math.exp(dy * 0.01));
+    } else if (wheelIsTrackpad(e)) {
+      // two fingers on a trackpad move the slide, as they move any page
+      camera.panX += (dx / innerHeight) * camera.zoom;
+      camera.panY -= (dy / innerHeight) * camera.zoom;
+      camera.manual = true;
+    } else {
+      // a mouse wheel zooms, its strength set by how fast it turns
+      const k = dy * 0.0016;
+      zoomAbout(e.clientX, e.clientY, Math.exp(k * zoomGain(Math.abs(k), 1.5, 0.9, 0.15, 12)));
+    }
   }, { passive: false });
+
+  // Safari reports a trackpad pinch as gesture events rather than ctrl-wheel
+  let gestureScale = 1;
+  container.addEventListener('gesturestart', (e) => { e.preventDefault(); gestureScale = 1; fly = null; });
+  container.addEventListener('gesturechange', (e) => {
+    e.preventDefault();
+    if (e.scale > 0) zoomAbout(e.clientX ?? innerWidth / 2, e.clientY ?? innerHeight / 2, gestureScale / e.scale);
+    gestureScale = e.scale;
+  });
+  container.addEventListener('gestureend', (e) => e.preventDefault());
 
   // find: "/" opens it from anywhere, arrows choose, Enter flies, Esc closes
   const fq = el('find-q');
@@ -3272,10 +3430,14 @@ function setupInputs() {
       searchHit = null;
     } else if (e.key === '0' && !typing) {
       home();
+    } else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && KEY_MOVES[e.key]) {
+      e.preventDefault();
+      if (!e.repeat) pressStart('key:' + e.key, ...KEY_MOVES[e.key]);
     } else if (e.key === 'i' && !typing) {
       el('site-index').classList.toggle('open');
     }
   });
+  addEventListener('keyup', (e) => pressEnd('key:' + e.key));
   fq.addEventListener('input', findSearch);
   fq.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); find.sel = Math.min(find.rows.length - 1, find.sel + 1); findRender(); }
@@ -3412,6 +3574,7 @@ function frame(now) {
   // on touch that is the cell the crosshair holds
   updateFly(dt);
   measureEye();
+  updatePresses(dt);
   if (touch.on) updateTouch(dt);
   hoverCell = touch.on ? (touch.locked || pickCell(pointer.worldX, pointer.worldY))
                        : pickCell(pointer.worldX, pointer.worldY);

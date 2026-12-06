@@ -603,7 +603,7 @@ export async function createRenderer(canvas, { mark = null, nonce = 0 } = {}) {
       v = { pipe: null, building: null };
       variants.set(key, v);
       v.building = (async () => {
-        const module = device.createShaderModule({ code: typeof code === 'function' ? code() : code });
+        const module = device.createShaderModule({ code: salt(typeof code === 'function' ? code() : code) });
         const errs = (await module.getCompilationInfo()).messages.filter((m) => m.type === 'error');
         if (errs.length) throw new Error(`wgsl ${key}: ` + errs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
         v.pipe = await device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint } });

@@ -2405,3 +2405,149 @@ examples stacked, 640 px and 358 px wide; play on exQuatWalk starts drift and cl
 and the live 3die.fr pages run the deployed code, not this branch); `run-bench.mjs --ref 383b0ba` ∞ dB everywhere,
 ×0.94–1.02 (loop ×0.91) on a quiet run (a run right after an encode read ×0.59–1.03: the machine, not the code, as the
 renderer did not change); `site.py check` passes.
+
+## Progressive load, 2026-12-06
+
+iori: the engine should appear at once and grow, "like our iris engine", elegant and brutal, and stay performant.
+Everyone saw a black canvas for seconds before the first frame, every paper figure too. Plan P0–P7; this stretch
+built P0 (measure) and P1 (grow from one ray), on `claude/fe-progressive-29e9d3` from c2c812a (b0a9549 + other tracks).
+
+### P0: the boot, measured
+
+`ui/boot.js` leaves a `performance.mark('fe:<step>')` and a time (ms from navigation start) in `window.__fe.boot.marks`
+for every step: html, boot (boot.js ran), worker (the growth's modules in), grow (its first block), modules (app.js and
+its ~45 imports evaluated), adapter, device, wgsl (MARCH parsed: `getCompilationInfo`), march (its pipeline: the sync
+call returns at once and the GPU process compiles before it answers the next round trip, so the mark waits for one —
+without that wait the compile showed up under the lens's step), lens, display (renderer ready), push, sense, loop,
+frame (the first GPU frame of the document done), sharp (32 still samples blended). `?boot` on any engine URL draws
+them as a hairline readout in the corner (mono 11 px, white at 0.7, no panel), for iori's iPhone and iPad.
+
+The rig, `test/run-boot.mjs` (test/README.md "Boot, headless"): cold = a fresh context and `&nonce=` salted into MARCH
+and LENS past Chromium's and Metal's shader caches; warm = a reload. Desktop = 1440×900 at 2×, 30 ms / 20 Mbit/s;
+phone = 390×844 at 3×, the page's threads 4× slower (CDP throttling: the GPU process is this Mac's), 150 ms / 9 Mbit/s.
+It also probes the page's thread (the longest gap of a 10 ms timer).
+
+**Median of 3, ms from navigation start, 2026-12-06** (this Mac, load average 11–23 from other sessions' work):
+
+| | modules | wgsl → march (MARCH compile) | first GPU frame | sharp (32 samples) | first block (growth on) |
+|---|---|---|---|---|---|
+| desktop cold, growth off | 667 | 3059 | 4189 | 8839 | — |
+| desktop cold, growth on | 667 | 2794 | 3886 | 8552 | 864 |
+| desktop warm, growth off | 680 | 27 | 1164 | 5861 | — |
+| desktop warm, growth on | 670 | 24 | 1112 | 5756 | 876 |
+| phone cold, growth off | 2252 | 2939 | 5617 | 7151 | — |
+| phone cold, growth on | 2251 | 3195 | 5861 | 7417 | 3005 |
+| phone warm, growth off | 2215 | 60 | 2560 | 4096 | — |
+| phone warm, growth on | 2253 | 21 | 2615 | 4187 | (GPU first) |
+
+The other steps are small: adapter + device 5–30 ms, push 65–110, sense 12–20, loop 30–45, the first frame after the
+engines 100 (phone) to 280 ms (desktop, 2880×1800 canvas).
+
+**What dominates.** *Cold* (a first visit): the MARCH compile, 2.8–3.2 s, 70 % of the desktop's path to a frame and
+55 % of the phone's. Worse, Chromium's synchronous `createComputePipeline` holds the page's own thread for 2.4–3.2 s
+of it on the desktop profile (the timer probe; not seen under the phone's throttling): nothing on the page can paint or
+answer input meanwhile. *Warm*: loading the modules, 0.5 s of 1.1 s on the desktop and 1.5 s of 2.5 s on the phone
+(the rig serves HTTP/1.1, six connections, so the phone's 45 modules queue; Caddy serves HTTP/2, so this is the
+pessimistic end), then the first frame. Push, sense and the loop together are ~0.1–0.2 s.
+
+**renderStill**, the opening view at 2048×1024, 16 samples, per tile size (for P5):
+
+| tile | tiles | total | per tile |
+|---|---|---|---|
+| 128 | 128 | 5799 ms | 45.3 ms |
+| 256 | 32 | 2770 ms | 86.6 ms |
+| 512 | 8 | 1749 ms | 218.6 ms |
+| 1024 | 2 | 1089 ms | 544.7 ms |
+
+About 37 ms of every tile is fixed: two textures made, a sync wait every 4 samples, the display pass and a readback.
+Small tiles cost 5× the time of large ones.
+
+### P1: the growth
+
+*Built:* while the GPU cannot draw what is asked, the float64 reference draws it on the CPU in a worker: one ray, then
+2×2, 4×4 …, each level twice as fine, as hard square blocks (a canvas at the window's size, scaled without smoothing),
+never a blur, no spinner, no text. The first GPU frame of the document replaces it the moment it is done, without a
+fade. The same growth runs whenever a frame would draw a stand-in: a driven formula before its drivers' variant has
+compiled (it drew with its own values before), a collage before its march has (it drew nothing). A new structure needs
+none: the interpreter draws it at once and its JIT compiles behind. Paper figures load the same `index.html`, so each
+grows as it starts. Pieces:
+
+- `core/preview.js` — gpu/render.js's `shade()` on the reference: the same camera, march (step scale, ε by the pixel
+  angle, max steps, max distance), glow and its colour, fog, the key lamp off the camera at the clearance, its falloff,
+  the rim, the tint (branch colour index, iridescence, spread, hue), the shading graph (`evalShade`, with the drivers'
+  registers), terraces, the Lyapunov channel, ACES and sRGB at the exposure. Differs: no jitter, no lens, the moving
+  frame's shadow and occlusion (0.3·AO, two taps: the still frame's mean by design), a tetrahedron normal where the GPU
+  carries duals, a driven formula stepping at 0.6 where the GPU senses 1/L. *Decided (mine):* the normal and colour are
+  box-filtered over the block's footprint (the normal's difference step is a quarter of it; the colour the mean of 8
+  orbits in the tangent plane, ~4 µs each against ~190 µs a ray). One sample per block speckled magenta and tan where
+  the GPU's frame, which averages many samples a pixel, is an even dusty pink (design/shots/boot-*-grow.jpg against
+  boot-*-gpu.jpg).
+- `ui/grow-worker.js` — the levels. Bounded: at most 128×80 blocks, none under 4 CSS px, no level started that the
+  speed so far says would end past 6 s; past level 4 it rests as long as it worked (half a core). Rows go from the
+  middle outward. It yields between 40 ms bands, so a stop or a new job lands at once.
+- **The worker paints the canvas itself** (`transferControlToOffscreen`). *Why:* the compile stall above froze a
+  page-painted growth at 90 px blocks for 3 s, exactly when it is needed; painted from the worker, levels keep landing
+  through it (the rig checks that at least one level completes between wgsl and march on every cold load). Where the
+  browser cannot hand the canvas over, the page paints (and stalls with the compile).
+- **Started by an inline script as the page is parsed** (index.html, after `#grow`): the worker file has no static
+  imports; it takes the canvas and makes its 2-D context at once. *Why:* on the phone a context made after the compile
+  began waited for the GPU process to finish it (the first block landed with the first frame). It loads the reference
+  only on `go` (app.js, right after its own modules): they are the same files, so they come from the cache instead of
+  competing with the app's for the connections (that competition cost the phone's first frame 0.35–0.6 s). It reads the
+  link itself (`ui/link.js`, app.js's readHash, frameAt and the figures' `&open=lyap` without the app); `ui/grow.js`
+  takes it over (`adopt`), and app.js asks for its own reading of the same view, so the growth carries on unless they
+  disagree.
+- Handover: app.js `step()` after the GPU's work is done: the frame drew the document (pull and not `R.waiting`, or
+  another mode) → the growth hides and its worker stops and clears.
+- No WebGPU: the growth runs to its bound and stays, under the no-WebGPU mark. *Decided (mine), open for iori:* a
+  coarse image of the field rather than black.
+
+**What it costs the GPU** (the brief: it must not slow the compile on phones). Desktop: nothing measurable (cold first
+frame 3886 with it, 4189 without; the run-to-run spread is ±300 ms). Phone profile: +240 ms on a cold first frame
+(5617 → 5861, MARCH 2939 → 3195), within the spread but in the same direction in every run since the worker went to
+half a core; warm: none (the GPU draws before the worker has its modules). Before the deferred imports the phone paid
++0.35–0.6 s; before the half duty the desktop's compile paid ~10 %.
+
+**Rigs:** run-boot (growth before the GPU or the GPU first, still sharpening during a cold compile, gone at the first
+frame, none with `?grow=0`), run-touch "the growth hands over" and "a driven formula grows while its variant compiles"
+(the touch rig now loads with a nonce: a cold compile, as a first visit), run-paper "figures grow, then hand over" and
+each figure's growth gone once its engine draws. `test/preview.test.mjs`: the opening view lit and deterministic, a
+ray's cost, a bulb, a shading graph, a driver, a collage.
+
+### Decided by iori for the later phases
+
+- **P5 stills:** tiles in Blender's old "Hilbert spiral" order: centre-out, Hilbert-ordered blocks. Tile size calibrated
+  per machine and remembered. Each finished tile lands live, with a hairline on the one in progress. Controls locked
+  during a still; Esc cancels and unlocks.
+- **P6:** teleports and property edits show blocks halving until sharp.
+
+### What P0 shows for P2–P7
+
+- **P2** (first frame after MARCH only; push, sense, loop async): saves ~0.1–0.2 s. The larger gain in the same place:
+  MARCH (and the lens) through `createComputePipelineAsync`, so the page's thread is not held 2.4–3.2 s on a cold load.
+- **P3** (a smaller first shader): the biggest cold win; MARCH is 2.8–3.2 s of a first visit on this Mac.
+- **P4** (lazy editor modules): the biggest warm win, 0.5 s desktop and 1.5 s phone of module loading; it also brings
+  the growth's first block forward on the phone (its modules wait for the app's).
+- **P5:** 256 px tiles or larger; fewer sync waits and one readback per few tiles would cut the ~37 ms fixed cost.
+- **P6:** the CPU is far too slow for refinement on camera moves (a 64×40 level is ~0.5 s here): P6's blocks are the
+  GPU's own, at low resolution.
+- **P7:** every figure already grows as it starts (a worker each, half a core past level 4); a figure that grows and
+  starts a full engine only near the viewport can reuse `ui/grow.js` without `app.js`.
+
+### Open
+
+- Safari and real phones are unmeasured: the rig is Chromium on this Mac. iori's `?boot` on an iPhone and an iPad will
+  say whether the compile stall and the worker's context wait happen there too.
+- A block whose one ray lands in a crevice is dark where the GPU's pixels average it with the walls (dark specks at fine
+  levels); several rays a block would fix it at their cost.
+- The rig serves HTTP/1.1; an HTTP/2 rig would put the phone's module times nearer what Caddy gives.
+- On the phone profile the growth's first block (3.0 s cold) comes ~0.75 s after the app's modules, the time the
+  worker takes to load and evaluate the reference from the cache; P4's smaller app would bring both forward.
+
+**Verified 2026-12-06** (one GPU rig at a time, load average 15–24 from other work): `node --test` 160/160;
+`run-parity.mjs` PASS (all eight suites); `run-touch.mjs` 59/59 and `--desktop` 35/35 (the growth hands over; a driven
+formula grows while its variant compiles — the desktop run after the nonce was extended to the background variants, the
+phone run just before that change); `run-paper.mjs` 109/109 and `--phone` 109/109 (45 of 48 figures grew before their
+first frame, none left showing); `run-bench.mjs --ref b0a9549` ∞ dB and SSIM 1.0000 on every scene, ×0.94–1.12; `run-boot.mjs`
+39/42 on the run whose numbers are above (the three were phone-warm "blocks before the GPU", since relaxed to "or the
+GPU first"); `site.py check` passes.

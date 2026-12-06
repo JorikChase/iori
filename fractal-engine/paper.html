@@ -195,6 +195,11 @@
         loop unrolled, compiled in the background once the structure is known; it runs two to twelve times faster and
         takes over by itself. The two are checked against each other and against a float64 CPU reference on every
         change. Hover the line under a figure to see which one is drawing.</p>
+      <p>The interpreter itself takes a few seconds to compile on a first visit. Until it draws, the float64 reference
+        draws the opening view on the CPU: one ray, then two by two, four by four, each pass twice as fine, as hard
+        square blocks with the same camera, lamp and colour. The first frame from the GPU replaces them where they
+        stand. The same happens whenever a change needs a shader that is not ready yet: a driven formula's variant, a
+        collage's march.</p>
       <table class="use">
         <tr><th></th><th>Desktop</th><th>Touch</th></tr>
         <tr><td>Look</td><td>drag</td><td>one finger</td></tr>
@@ -1721,7 +1726,7 @@
         <li><b>Grab.</b> Pull only: push has no surface to sense, and in the loop a hold takes the knobs. Moves that would enter the surface are refused.</li>
         <li><b>Lens.</b> Op parameters and driver numbers (band ends, a driver's own numbers), a rotation's angles and a plane fold's normal, and on a collage its placements (angles too), join widths and its own drivers. Not a driven rotation (the drive program rebuilds it), and not the shading's numbers, which move no surface for the metric to rank: the map says which it left out. Its map is computed when it opens and does not follow an edit made inside it. On a shared subgraph number, the preview moves the first use.</li>
         <li><b>Breeding.</b> Parameters only, never structure. The archive restarts after a flight, because its features depend on the view.</li>
-        <li><b>Drivers.</b> 32 nodes and 16 bindings; four rebuilt ops, eight such bindings. Four driven ramp stops. <code>kali</code> can't be driven. A driven formula's shader variant takes a few seconds to compile the first time, and it draws with its own values until then. The clock is stored in a link and a state when the formula reads it; a video export sets it frame by frame.</li>
+        <li><b>Drivers.</b> 32 nodes and 16 bindings; four rebuilt ops, eight such bindings. Four driven ramp stops. <code>kali</code> can't be driven. A driven formula's shader variant takes a few seconds to compile the first time; until then the CPU grows it in blocks, as on arrival (section 2). The clock is stored in a link and a state when the formula reads it; a video export sets it frame by frame.</li>
         <li><b>Collages.</b> Eight pieces. No collage inside a collage. No loop. Every driver number is in the metric, the collage's own (its fields, start, time, maths, remap and its bands) and each piece's; a number of the collage read by one of its own param nodes counts its direct effect only. A repetition reads the nearest copy only, so a piece wider than its cell is overstepped at the wall.</li>
         <li><b>Subgraphs.</b> None inside another, none in a species if it holds a chimera, no link across collage pieces, no ramp stops exposed. Eight on the shelf, none removable, and a ninth pushes out the oldest.</li>
         <li><b>The Metasurface.</b> 29 sites, 16 of them the families. At most four species blend across a wall. A chimera's wall is a cut unless it is a constant blend.</li>

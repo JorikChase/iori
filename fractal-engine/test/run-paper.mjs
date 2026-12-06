@@ -90,13 +90,16 @@ const engine = (id) => page.evaluate((id) => {
   const d = F.iframe.contentDocument, svg = ['grab', 'structure'].map((k) => d.getElementById(k).innerHTML).join('');
   const c = fe.clock();
   return { error: fe.error || null, nan: (svg.match(/NaN/g) || []).length, line: F.line.textContent, n: fe.state.n, mode: fe.state.mode,
-    text: fe.state.text, cam: [...fe.state.cam.pos, fe.state.cam.yaw, fe.state.cam.pitch], drift: fe.state.drift, t: c.t, playing: c.playing };
+    text: fe.state.text, cam: [...fe.state.cam.pos, fe.state.cam.yaw, fe.state.cam.pitch], drift: fe.state.drift, t: c.t, playing: c.playing,
+    // the growth (DESIGN.md "Progressive load"): its first block and the first GPU frame, and whether it is gone
+    grow: fe.boot ? fe.boot.marks.grow ?? null : null, frame: fe.boot ? fe.boot.marks.frame ?? null : null, growHidden: !d.getElementById('grow') || d.getElementById('grow').hidden };
 }, id);
 
 await check('nothing runs unseen', async () => { await sleep(1200); const l = await live(); return { ok: l.length === 0, note: `live at the top: ${l.length}` }; });
 
 const ids = await page.evaluate(() => [...window.__paper.figs.keys()]);
 let most = 0;
+const grown = [];
 for (const id of ids) {
   if (ONLY && !id.includes(ONLY)) continue;
   await check(`figure ${id}`, async () => {
@@ -124,7 +127,8 @@ for (const id of ids) {
       await page.locator(`figure[data-fig="${id}"]`).screenshot({ path: path.join(SHOTS, `${TAG}-${PHONE ? 'phone-' : ''}${id}.jpg`), type: 'jpeg', quality: 72, scale: 'css' });
     }
     const l = await live();
-    return { ok: l.includes(id) && !e.error && !e.nan && !!e.line, note: `${((Date.now() - t0) / 1000).toFixed(1)} s, live ${l.join(',')}${e.error ? ' error ' + e.error : ''}${e.nan ? ` NaN×${e.nan}` : ''}` };
+    grown.push({ id, grew: e.grow != null && e.frame != null && e.grow < e.frame, hidden: e.growHidden });
+    return { ok: l.includes(id) && !e.error && !e.nan && !!e.line && e.growHidden, note: `${((Date.now() - t0) / 1000).toFixed(1)} s, live ${l.join(',')}${e.error ? ' error ' + e.error : ''}${e.nan ? ` NaN×${e.nan}` : ''}` };
   });
   // a static start: nothing moves before play (the camera, the drift, the clock)
   await check(`still ${id}`, async () => {
@@ -180,6 +184,11 @@ if (playId) await check(`play ${playId}`, async () => {
   const b = await engine(playId);
   const timed = playId === 'exQuatWalk';
   return { ok: a && a.drift && (!timed || (a.playing && a.t > 0)) && glyph && b && !b.drift && !b.playing, note: `played: drift ${a && a.drift}, clock ${a && a.playing} at ${a && a.t.toFixed(2)}, glyph ${glyph}; paused: drift ${b && b.drift}, clock ${b && b.playing}` };
+});
+// every figure's growth gave way to its engine; the ones whose engine took longer than the CPU's first block grew
+await check('figures grow, then hand over', async () => {
+  const g = grown.filter((x) => x.grew).length;
+  return { ok: grown.length > 0 && grown.every((x) => x.hidden) && g > 0, note: `${g}/${grown.length} grew before their first frame; ${grown.filter((x) => !x.hidden).map((x) => x.id).join(',') || 'none'} still showing` };
 });
 await check('at most two at once', async () => ({ ok: most <= 2, note: `most live: ${most}` }));
 await check('none past the figures', async () => {

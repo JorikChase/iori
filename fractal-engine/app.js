@@ -85,52 +85,14 @@ import { rotationXYZ, matMul } from './core/vec.js';
 import { ORBIT as DRIVE_ORBIT } from './core/drive.js';
 import { createSurface, formulaAt, weightsAt, strokeField, wallBands, hardWalls, BAND_LEVELS, layoutOf, isDefault, addSite, moveSite, removeSite, resetLayout, axesFromSensed, MAX_SITES } from './core/metasurface.js';
 
-// a room inside the scale-2.5 Mandelbox (found by sphere-tracing 14 directions from random points and
-// keeping the enclosed ones), turned toward a terraced amphitheatre
-const DEFAULT = {
-  formula: 'fold.box 1 · fold.sphere .5 1 · scale 2.5 · +c ×12 bail=100',
-  cam: { pos: [-1.979, -1.43, -2.071], yaw: -1.156, pitch: -0.2 },
-};
+import { DEFAULT, LOOK } from './ui/defaults.js';
+import { boot, mark } from './ui/boot.js';
+import { grow } from './ui/grow.js';
 
-const LOOK = {
-  fovDeg: 70,
-  aperture: 0.006,      // thin-lens radius as a fraction of the focus distance
-  hue: 0.0,
-  fog: 0.15,            // absorption per clearance-length: depth goes dark at the scale you are at
-  exposure: 1.2,
-  terrace: 0,           // terrace bands off unless asked for
-  stepScale: 0.9,
-  maxDist: 12,
-  epsScale: 0.6,
-  key: [1.0, 0.22, 0.55],
-  ambient: 0.012,
-  glow: 0.05,
-  glowWidth: 0.004,
-  iridescence: 0.35,
-  spread: 1.6,
-  shadowK: 10,
-  maxSteps: 220,
-  lamp: [1.6, 1.1, -0.4],  // key lamp offset from the camera, in clearances along right, up, forward
-  lampRange: 3,            // falloff distance, in clearances
-  lampPower: 3,
-  // push
-  pushGain: 1,
-  pushExposure: 0.9,
-  pushSteps: 24,
-  pushSlab: 0.1,        // push draws the 4-D attractor within this distance of the slice (0: its whole shadow)
-  splatMax: 4,          // px; the kernel is shrunk (energy kept) beyond this
-  lyapMix: 0,           // the Lyapunov channel, 0 off, 1 on (L)
-  // loop: the monitor's knobs, per pass
-  loopHue: 0.045,       // hue rotation, radians
-  loopSaturation: 1.03,
-  loopGain: 0.99,       // with decay: below 1 nested escape-time halos, at or above 1 the set saturates
-  loopContrast: 1.0,
-  loopPivot: 0.15,      // contrast pivots here, in the dark
-  loopDecay: 0.97,
-  loopBlur: 0.6,        // texels
-  loopNoise: 0.6,       // seed: sparks of the key colour
-  loopField: 0.08,      // the field fed in every pass, the loop's secondary input (0 none)
-};
+// every module above has been evaluated (DESIGN.md "Progressive load": the boot's marks)
+mark('modules');
+// the growth's worker has waited for them: they are in the cache now, so it loads them (ui/grow.js)
+grow.go();
 
 // A figure in the engine's paper (paper.html): the engine as it is, but nothing is stored — the lineage lives
 // for the figure only, the Metasurface starts at its default layout, the URL is never written — and the site's
@@ -4173,7 +4135,11 @@ async function step() {
     pushFrame(b, clear, moving, drifting && !interacting);
   } else if (mode === 'loop') {
     loopFrame(b);
-  } else R.frame(pullView(b, clear, blend, moving));
+  } else {
+    // a shader the document needs is still compiling: the CPU grows it over the stand-in (ui/grow.js)
+    if (R.waiting) grow.want(growJob());
+    R.frame(pullView(b, clear, blend, moving));
+  }
   // no JIT for collages yet: the interpreter draws them
   if (!moving && !state.trans && mode === 'pull' && R.compileJit && !state.collage) R.compileJit(state.formula).catch((e) => console.warn(e.message));
   if (!moving && state.senseDue && S) { state.senseDue = false; senseNow(); }
@@ -4192,6 +4158,13 @@ async function step() {
   await R.device.queue.onSubmittedWorkDone();
   gpuMs = gpuMs * 0.7 + (performance.now() - t0) * 0.3;
   busy = false;
+  // the GPU drew the document itself (not a stand-in, not another mode's growth): it replaces the growth
+  const exact = mode !== 'pull' || !R.waiting;
+  if (exact) {
+    if (grow.active) grow.handover();
+    if (!firstFrame) { firstFrame = true; mark('frame'); }
+    if (mode === 'pull' && !moving && state.n >= 32) mark('sharp');
+  }
   return true;
 }
 
@@ -4743,6 +4716,7 @@ function metricCheck(px = 3) {
 // ---------- hooks for the capture rig and tests ----------------------------------------------------
 
 window.__fe = {
+  boot,
   state,
   // a formula's or a collage's text, in place of what is on screen (tests: set __fe.dry first)
   setFormula: (text, quiet) => setDoc(text, quiet),
@@ -4979,10 +4953,22 @@ window.__fe = {
   quiet(on = true) { benchQuiet = on; },
 };
 
+// The growth's view (ui/grow.js): the document on screen as the pull renderer will draw it. text: its
+// notation as the link spelled it at boot (so boot.js's growth carries on), else as the document is now.
+function growJob(text = state.text) {
+  if (state.mode !== 'pull') return null;
+  const lyap = EMBED && (EMBED.get('open') || '').split(',').includes('lyap');
+  return { text, cam: { pos: [...state.cam.pos], yaw: state.cam.yaw, pitch: state.cam.pitch }, look: lyap ? { ...state.look, lyapMix: 1 } : state.look,
+    time: clock.t, pxH: Math.round(innerHeight * Math.min(devicePixelRatio || 1, 2) * state.scale) };
+}
+let firstFrame = false;
+
 async function start() {
   const fromHash = readHash();
+  let linkText = DEFAULT.formula;
   try {
     setDoc(fromHash ? fromHash.text : DEFAULT.formula);
+    if (fromHash) linkText = fromHash.text;
   } catch (e) {
     console.warn('formula in the URL did not parse:', e.message);
     setDoc(DEFAULT.formula);
@@ -4995,8 +4981,10 @@ async function start() {
     if (EMBED.has('pitch')) state.cam.pitch = +EMBED.get('pitch');
     frameAt(+EMBED.get('view'));
   }
+  // the same view boot.js started growing (or, when the link did not parse, this one from one ray)
+  grow.want(growJob(linkText));
   try {
-    R = await createRenderer(canvas);
+    R = await createRenderer(canvas, { mark, nonce: +new URLSearchParams(location.search).get('nonce') || 0 });
   } catch (e) {
     console.error(e);
     document.getElementById('nogpu').hidden = false;
@@ -5012,8 +5000,11 @@ async function start() {
     window.__fe.error = String(e.message || e);
     state.mode = 'pull';
   }
+  mark('push');
   try { S = await createSense(R); } catch (e) { console.error(e); }
+  mark('sense');
   try { LP = await createLoop(R); } catch (e) { console.error(e); window.__fe.error = String(e.message || e); }
+  mark('loop');
   R.device.lost.then((info) => { console.error('device lost', info.message); document.getElementById('nogpu').hidden = false; });
   remember();
   if (EMBED) {

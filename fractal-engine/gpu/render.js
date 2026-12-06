@@ -521,12 +521,19 @@ fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
 }
 `;
 
-export async function createRenderer(canvas) {
+// opts.mark(name): the boot's timestamps (ui/boot.js; DESIGN.md "Progressive load"); opts.nonce: a number the
+// shader compiler cannot strip, so the boot rig (test/run-boot.mjs) can measure a cold compile past the caches
+export async function createRenderer(canvas, { mark = null, nonce = 0 } = {}) {
+  const marking = !!mark;
+  if (!mark) mark = () => {};
   if (!navigator.gpu) throw new Error('no-webgpu');
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
   if (!adapter) throw new Error('no-adapter');
+  mark('adapter');
   // timestamps, when the adapter has them, for the benchmark rig (test/run-bench.mjs); off unless asked
   const device = await adapter.requestDevice({ requiredFeatures: adapter.features.has('timestamp-query') ? ['timestamp-query'] : [] });
+  mark('device');
+  const salt = (code) => (nonce ? code.replace('fn pcg(v: u32) -> u32 {', `fn pcg(v: u32) -> u32 {\n  if (v == ${nonce >>> 0}u) { return 7u; }`) : code);
   const ctx = canvas.getContext('webgpu');
   const format = navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({ device, format, alphaMode: 'opaque' });
@@ -558,15 +565,20 @@ export async function createRenderer(canvas) {
     ],
   });
 
-  const marchModule = device.createShaderModule({ code: MARCH });
+  const marchModule = device.createShaderModule({ code: salt(MARCH) });
   const info = await marchModule.getCompilationInfo();
   const errs = info.messages.filter((m) => m.type === 'error');
   if (errs.length) throw new Error('wgsl: ' + errs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
+  mark('wgsl');
 
   const marchPipe = device.createComputePipeline({
     layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, viewLayout] }),
     compute: { module: marchModule, entryPoint: 'march' },
   });
+  // the pipeline call returns at once; the GPU process compiles it before it answers the next round trip,
+  // so the boot's mark waits for one (otherwise the compile shows up under the next step's wait)
+  if (marking) await device.queue.onSubmittedWorkDone();
+  mark('march');
   const dispModule = device.createShaderModule({ code: DISPLAY });
   const dispPipe = device.createRenderPipeline({
     layout: device.createPipelineLayout({ bindGroupLayouts: [dispLayout] }),
@@ -619,13 +631,14 @@ export async function createRenderer(canvas) {
       { binding: 2, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } },
     ],
   });
-  const lensModule = device.createShaderModule({ code: LENS });
+  const lensModule = device.createShaderModule({ code: salt(LENS) });
   const lensErrs = (await lensModule.getCompilationInfo()).messages.filter((m) => m.type === 'error');
   if (lensErrs.length) throw new Error('wgsl lens: ' + lensErrs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
   const lensPipe = device.createComputePipeline({
     layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, lensLayout] }),
     compute: { module: lensModule, entryPoint: 'lensMap' },
   });
+  mark('lens');
   const lvBuf = device.createBuffer({ size: 256, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const drecBuf = device.createBuffer({ size: 160, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   const mkLensTex = (lw, lh) => device.createTexture({
@@ -1137,8 +1150,21 @@ fn grid(@builtin(global_invocation_id) gid: vec3u) {
     return { step: Math.min(16, sorted.length ? sorted[Math.floor(sorted.length * 0.9)] : 1), ratios, de };
   }
 
+  // whether a frame now would draw a stand-in, not the document (DESIGN.md "Progressive load", P1): a collage
+  // whose march is still compiling (nothing drawn), a driven formula whose drivers' variant is (drawn with
+  // its own values). The app grows the view on the CPU meanwhile (ui/grow.js).
+  function waiting() {
+    if (!packed) return false;
+    if (packed.collage) return !variant(...collageMarch(packed)) && !variant(...collageJitMarch(packed));
+    const f = packed.formula;
+    if (!f || !drives(f)) return false;
+    return pipeFor(f, true) === marchPipe;
+  }
+
+  mark('display');
   // the push engine shares the device, the canvas and the formula buffers
   return {
+    get waiting() { return waiting(); },
     device, ctx, format, headBuf, opsBuf, formulaLayout, resize, setFormula, setCollage, collageReady, collageJitReady, collageStep, frame, present, lens, setLens, renderThumb, variant, driveWords,
     compileJit, compileStructureJit, renderStill, deGrid, setTiming, marchMs, readAccum,
     get jitReady() { return !!(packed && jitFor(packed.formula)); },

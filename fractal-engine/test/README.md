@@ -105,3 +105,23 @@ node fractal-engine/test/run-bench.mjs --ref <commit> --retime-ref   # A/B again
   timings are cached there; this tree's land in `fractal-engine/bench-ref/current/`.
 - It stops the app's live loop and submits every frame itself, one at a time.
 - GPU-heavy: run it alone, as the other rigs. The slowest scenes take 16 samples, not 64.
+
+## Boot, headless
+
+`run-boot.mjs` loads the app and reads its boot marks (`window.__fe.boot`, `ui/boot.js`; DESIGN.md "Progressive
+load") from the HTML to the first sharp frame: cold (a fresh context, `&nonce=` salted into the shaders past every
+cache) and warm (a reload), on a desktop (1440×900 at 2×, 30 ms / 20 Mbit/s) and an emulated phone (390×844 at
+3×, CPU 4× slower, 150 ms / 9 Mbit/s), with the growth on and off (`?grow=0`). Then it checks the growth: blocks
+before the GPU, still sharpening while a cold compile stalls the page's thread, gone at the first GPU frame.
+
+```bash
+node fractal-engine/test/run-boot.mjs                  # both profiles, 2 runs each (~6 min)
+node fractal-engine/test/run-boot.mjs --only phone --runs 3
+node fractal-engine/test/run-boot.mjs --stills         # and renderStill ms per tile at 128/256/512/1024
+node fractal-engine/test/run-boot.mjs --shots          # design/shots/boot-*-grow.jpg beside boot-*-gpu.jpg
+```
+
+- `?boot` on any engine URL draws the marks as a hairline readout in the corner (for an iPhone or an iPad).
+- CPU throttling slows the page's threads, the growth's worker among them, not the GPU process: the phone's
+  compile times are this Mac's GPU, its module and CPU times a phone's guess.
+- GPU load: one page at a time; run it alone.

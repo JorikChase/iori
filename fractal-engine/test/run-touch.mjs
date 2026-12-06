@@ -100,7 +100,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.stack || e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(`${base}/fractal-engine/`, { waitUntil: 'load' });
+await page.goto(`${base}/fractal-engine/?nonce=${1 + Math.floor(Math.random() * 1e8)}`, { waitUntil: 'load' });   // a nonce: the shaders compile cold, as on a first visit, so the growth shows
 await page.waitForFunction(() => window.__fe && window.__fe.state && window.__fe.state.n > 4, null, { timeout: 60000 });
 await page.evaluate(() => { window.__fe.dry = true; });
 const cdp = await ctx.newCDPSession(page);
@@ -131,6 +131,28 @@ for (const pre of ['', 'desktop: ']) await check(`${pre}a static start`, async (
   const b = await get();
   const held = a.cam.every((v, i) => v === b.cam[i]) && a.text === b.text;
   return { ok: held && !b.drift && !b.clock.playing, note: `camera and formula ${held ? 'held' : 'moved'} 2.5 s, drift ${b.drift}, clock ${b.clock.playing ? 'playing' : 'paused'}` };
+});
+// the growth (DESIGN.md "Progressive load", P1): the CPU's blocks were on screen before the GPU was ready,
+// and the first GPU frame took the screen from them
+for (const pre of ['', 'desktop: ']) await check(`${pre}the growth hands over`, async () => {
+  const r = await fe(() => { const m = window.__fe.boot.marks, g = document.getElementById('grow'); return { grow: m.grow, march: m.march, frame: m.frame, hidden: !g || g.hidden, levels: window.__fe.boot.grow.filter((x) => x.block).length }; });
+  return { ok: r.grow != null && r.frame != null && r.grow < r.march && r.grow < r.frame && r.hidden && r.levels >= 2,
+    note: `first block ${r.grow} ms, MARCH ${r.march}, first frame ${r.frame}; ${r.levels} levels; ${r.hidden ? 'hidden' : 'still showing'}` };
+});
+// a driven formula before the drivers' variant has compiled: it grows from one ray, and the variant's first
+// frame hands over (the drivers' variant is compiled once per session: this is the first driven formula)
+for (const pre of ['', 'desktop: ']) await check(`${pre}a driven formula grows while its variant compiles`, async () => {
+  const before = await fe(() => ({ text: window.__fe.state.text, cam: JSON.parse(JSON.stringify(window.__fe.state.cam)) }));
+  const text = await fe(async () => {
+    const C = await import('./core/index.js');
+    return C.format(C.normalize({ ...C.parse('bulb 8 · +c ×10 bail=2'), drive: { nodes: [{ id: 'i', type: 'i', in: {}, p: {} }], bind: [{ to: 'A0.n', from: 'i', lo: 3, hi: 9 }] } }));
+  });
+  await fe((t) => { window.__fe.setFormula(t); window.__fe.setCamera([0, 0, -2.6], 0, 0); }, text);
+  const seen = await page.waitForFunction(() => { const g = document.getElementById('grow'); return g && !g.hidden && window.__fe.engines.R.waiting; }, null, { timeout: 5000, polling: 20 }).then(() => true, () => false);
+  const waitedOut = await page.waitForFunction(() => { const g = document.getElementById('grow'); return !window.__fe.engines.R.waiting && g.hidden; }, null, { timeout: 60000, polling: 50 }).then(() => true, () => false);
+  await fe((b) => { window.__fe.setFormula(b.text); window.__fe.setCamera(b.cam.pos, b.cam.yaw, b.cam.pitch); }, before);
+  await settle(8);
+  return { ok: seen && waitedOut, note: `${seen ? 'grew' : 'no growth seen'} while compiling; ${waitedOut ? 'handed over when the variant drew' : 'never handed over'}` };
 });
 const cam = () => fe(() => JSON.parse(JSON.stringify(window.__fe.state.cam)));
 const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));

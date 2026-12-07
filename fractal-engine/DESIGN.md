@@ -2450,6 +2450,12 @@ answer input meanwhile. *Warm*: loading the modules, 0.5 s of 1.1 s on the deskt
 (the rig serves HTTP/1.1, six connections, so the phone's 45 modules queue; Caddy serves HTTP/2, so this is the
 pessimistic end), then the first frame. Push, sense and the loop together are ~0.1–0.2 s.
 
+**A truly cold load is worse than the rig's cold** (2026-12-07, the Browser pane, a profile that had never compiled
+the engine): MARCH 3.0 s, then *push 4.7 s*, sense 0.06 s, *loop 1.7 s*: the first frame at 10.2 s; the growth covered
+all of it. The rig's nonce salts only MARCH and the lens, so Chromium's and Metal's caches still held push, sense and the
+loop; its cold rows understate a first visit by ~6.5 s on this Mac. Salting the other engines' shaders in the rig is
+open. It moves P2 (push, sense and the loop off the path to the first frame) from ~0.2 s to the largest single gain.
+
 **renderStill**, the opening view at 2048×1024, 16 samples, per tile size (for P5):
 
 | tile | tiles | total | per tile |
@@ -2523,7 +2529,8 @@ ray's cost, a bulb, a shading graph, a driver, a collage.
 
 ### What P0 shows for P2–P7
 
-- **P2** (first frame after MARCH only; push, sense, loop async): saves ~0.1–0.2 s. The larger gain in the same place:
+- **P2** (first frame after MARCH only; push, sense, loop async): ~0.1–0.2 s with their shaders cached, ~6.5 s on a
+  true first visit (above). The larger gain in the same place:
   MARCH (and the lens) through `createComputePipelineAsync`, so the page's thread is not held 2.4–3.2 s on a cold load.
 - **P3** (a smaller first shader): the biggest cold win; MARCH is 2.8–3.2 s of a first visit on this Mac.
 - **P4** (lazy editor modules): the biggest warm win, 0.5 s desktop and 1.5 s phone of module loading; it also brings

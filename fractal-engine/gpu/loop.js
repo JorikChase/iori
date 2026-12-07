@@ -143,7 +143,7 @@ fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
 export async function createLoop(R) {
   const { device, ctx, format, headBuf, opsBuf, formulaLayout } = R;
   const compile = async (code) => {
-    const m = device.createShaderModule({ code });
+    const m = device.createShaderModule({ code: R.salt ? R.salt(code) : code });
     const errs = (await m.getCompilationInfo()).messages.filter((x) => x.type === 'error');
     if (errs.length) throw new Error('wgsl loop: ' + errs.map((x) => `${x.lineNum}:${x.linePos} ${x.message}`).join('\n'));
     return m;

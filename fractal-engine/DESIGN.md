@@ -2453,8 +2453,25 @@ pessimistic end), then the first frame. Push, sense and the loop together are ~0
 **A truly cold load is worse than the rig's cold** (2026-12-07, the Browser pane, a profile that had never compiled
 the engine): MARCH 3.0 s, then *push 4.7 s*, sense 0.06 s, *loop 1.7 s*: the first frame at 10.2 s; the growth covered
 all of it. The rig's nonce salts only MARCH and the lens, so Chromium's and Metal's caches still held push, sense and the
-loop; its cold rows understate a first visit by ~6.5 s on this Mac. Salting the other engines' shaders in the rig is
-open. It moves P2 (push, sense and the loop off the path to the first frame) from ~0.2 s to the largest single gain.
+loop; the cold rows above understate a first visit by ~6.5 s on this Mac. It moves P2 (push, sense and the loop off
+the path to the first frame) from ~0.2 s to the largest single gain.
+
+**True cold, measured** (2026-12-07; `&cold=all` salts push, sense and the loop as well, through `R.salt` on `rec()`;
+run-boot uses it, the touch rig does not — with every engine cold the desktop grab check's sensing waited behind the
+compiles): first frame and its steps, 1–2 runs each:
+
+| | MARCH | push | loop | first GPU frame | first block |
+|---|---|---|---|---|---|
+| desktop, growth on | 2.6–2.8 s | 4.4–5.0 s | 1.5–1.6 s | 9.6–10.5 s | 0.87–0.89 s |
+| desktop, growth off | 2.7–2.8 s | 4.5–5.6 s | 1.5–1.8 s | 9.9–11.0 s | — |
+| phone, growth on | 2.9–3.0 s | 4.6–6.5 s | 1.7–1.9 s | 11.7–13.9 s | 2.93–2.97 s |
+| phone, growth off | 2.6–3.0 s | 4.4–6.0 s | 1.6–1.7 s | 10.9–13.1 s | — |
+
+On a first visit the push shader is the longest step. The growth covers all of it and reaches its last level (6.6 px
+blocks on the phone, 11 px on the desktop) long before the frame. On the phone profile the first frame comes ~0.75 s
+(6 %) later with the growth on, the same in both runs: each compile a few per cent slower beside the worker. *Open for
+iori:* a shorter budget (`BOUNDS` in ui/link.js: 6 s, 128×80 blocks, 4 px) would stop the worker sooner; P2 removes
+push and the loop from the path, which shortens both.
 
 **renderStill**, the opening view at 2048×1024, 16 samples, per tile size (for P5):
 

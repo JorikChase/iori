@@ -522,8 +522,9 @@ fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
 `;
 
 // opts.mark(name): the boot's timestamps (ui/boot.js; DESIGN.md "Progressive load"); opts.nonce: a number the
-// shader compiler cannot strip, so the boot rig (test/run-boot.mjs) can measure a cold compile past the caches
-export async function createRenderer(canvas, { mark = null, nonce = 0 } = {}) {
+// shader compiler cannot strip, so the rigs can measure a cold compile past the caches: MARCH, the lens and the
+// background variants, and with opts.coldAll push, sense and the loop too (a true first visit, test/run-boot.mjs)
+export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll = false } = {}) {
   const marking = !!mark;
   if (!mark) mark = () => {};
   if (!navigator.gpu) throw new Error('no-webgpu');
@@ -533,7 +534,12 @@ export async function createRenderer(canvas, { mark = null, nonce = 0 } = {}) {
   // timestamps, when the adapter has them, for the benchmark rig (test/run-bench.mjs); off unless asked
   const device = await adapter.requestDevice({ requiredFeatures: adapter.features.has('timestamp-query') ? ['timestamp-query'] : [] });
   mark('device');
+  // MARCH's family (MARCH, the lens, the background variants): a branch on a seed no pixel reaches makes the code new to
+  // every cache and changes nothing drawn
   const salt = (code) => (nonce ? code.replace('fn pcg(v: u32) -> u32 {', `fn pcg(v: u32) -> u32 {\n  if (v == ${nonce >>> 0}u) { return 7u; }`) : code);
+  // every engine's shader reads the op records through rec(): with coldAll, push, sense and the loop salt theirs here
+  // (R.salt), on an index no formula reaches
+  const saltAll = (code) => code.replace('fn rec(oi: u32, k: u32) -> vec4f {', `fn rec(oi: u32, k: u32) -> vec4f {\n  if (oi == ${(nonce >>> 0) + 100000}u) { return vec4f(0.0); }`);
   const ctx = canvas.getContext('webgpu');
   const format = navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({ device, format, alphaMode: 'opaque' });
@@ -1165,6 +1171,7 @@ fn grid(@builtin(global_invocation_id) gid: vec3u) {
   // the push engine shares the device, the canvas and the formula buffers
   return {
     get waiting() { return waiting(); },
+    salt: nonce && coldAll ? saltAll : null,
     device, ctx, format, headBuf, opsBuf, formulaLayout, resize, setFormula, setCollage, collageReady, collageJitReady, collageStep, frame, present, lens, setLens, renderThumb, variant, driveWords,
     compileJit, compileStructureJit, renderStill, deGrid, setTiming, marchMs, readAccum,
     get jitReady() { return !!(packed && jitFor(packed.formula)); },

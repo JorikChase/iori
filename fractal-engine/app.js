@@ -4984,7 +4984,7 @@ async function start() {
   // the same view boot.js started growing (or, when the link did not parse, this one from one ray)
   grow.want(growJob(linkText));
   try {
-    R = await createRenderer(canvas, { mark, nonce: +new URLSearchParams(location.search).get('nonce') || 0 });
+    R = await createRenderer(canvas, { mark, nonce: +new URLSearchParams(location.search).get('nonce') || 0, coldAll: new URLSearchParams(location.search).get('cold') === 'all' });
   } catch (e) {
     console.error(e);
     document.getElementById('nogpu').hidden = false;

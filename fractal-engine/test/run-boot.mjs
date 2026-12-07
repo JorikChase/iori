@@ -9,8 +9,8 @@
      node fractal-engine/test/run-boot.mjs --stills         # and renderStill ms per tile at 128/256/512/1024
      node fractal-engine/test/run-boot.mjs --json out.json  # the raw marks
 
-   cold  a fresh browser context (no HTTP cache) and &nonce= a new number salted into the shaders
-         (gpu/render.js createRenderer), so neither Chromium's nor Metal's shader cache holds them
+   cold  a fresh browser context (no HTTP cache) and &nonce=…&cold=all: a new number salted into every engine's
+         shaders (gpu/render.js createRenderer), so neither Chromium's nor Metal's shader cache holds them
    warm  a reload in the same context with the same nonce: modules from the HTTP cache, shaders cached
    desktop 1440×900 at 2×, the network at 30 ms / 20 Mbit/s (a cable line; the files are served here)
    phone   390×844 at 3×, touch, the CPU slowed 4× (Chrome's throttling: the page's threads, workers
@@ -122,15 +122,16 @@ for (const [name, prof] of Object.entries(PROFILES)) {
     for (let r = 0; r < RUNS; r++) {
       const { ctx, page, errors } = await setup(prof);
       const nonce = 1 + Math.floor(Math.random() * 1e8);
-      const url = `${base}/fractal-engine/?boot&nonce=${nonce}${growOn ? '' : '&grow=0'}`;
+      const url = `${base}/fractal-engine/?boot&nonce=${nonce}&cold=all${growOn ? '' : '&grow=0'}`;
       for (const cache of ['cold', 'warm']) {
         const out = await load(page, url, cache === 'warm');
         rows.push({ ...out, profile: name, growOn, cache, run: r, errors: [...errors] });
         const m = out.marks;
         process.stdout.write(`${name.padEnd(8)} ${cache} grow=${growOn ? 'on ' : 'off'} #${r}  ` + STEPS.filter((k) => k in m).map((k) => `${k} ${m[k]}`).join('  ') + `  | main thread stalled ${out.seen.gap} ms from ${out.seen.gapAt}` + (out.error ? `  ERROR ${out.error}` : '') + '\n');
         if (growOn) {
-          // blocks before the GPU, or none because the GPU drew first (a warm load can beat the worker's modules)
-          checks.push({ name: `${name} ${cache}: blocks before the GPU, or the GPU first`, ok: m.frame != null && (m.grow != null ? m.grow < m.frame : out.seen.shown == null || out.seen.shown >= m.frame - 1), note: m.grow != null ? `grow ${m.grow}, frame ${m.frame}` : `GPU first: frame ${m.frame}, worker's modules ${m.worker}` });
+          // blocks before the GPU, or none painted because the GPU drew first (a warm load can beat the worker's modules;
+          // the canvas itself is shown, transparent, from the parse on)
+          checks.push({ name: `${name} ${cache}: blocks before the GPU, or the GPU first`, ok: m.frame != null && (m.grow == null || m.grow < m.frame), note: m.grow != null ? `grow ${m.grow}, frame ${m.frame}` : `GPU first: frame ${m.frame}, worker's modules ${m.worker}` });
           checks.push({ name: `${name} ${cache}: handed over at the first frame`, ok: out.growHidden && out.seen.hidden != null && m.frame != null && out.seen.hidden >= m.frame - 1 && out.seen.hidden - m.frame < 250, note: `hidden ${Math.round(out.seen.hidden)}, frame ${m.frame}` });
           // a cold compile stalls the page's thread: the worker's blocks must keep sharpening through it
           if (cache === 'cold') {

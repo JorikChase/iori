@@ -177,7 +177,7 @@ export async function createSense(R, { cols = 32, rows = 20 } = {}) {
       { binding: 3, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
     ],
   });
-  const module = device.createShaderModule({ code: SENSE });
+  const module = device.createShaderModule({ code: R.salt ? R.salt(SENSE) : SENSE });
   const errs = (await module.getCompilationInfo()).messages.filter((m) => m.type === 'error');
   if (errs.length) throw new Error('wgsl: ' + errs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
   const pipe = device.createComputePipeline({

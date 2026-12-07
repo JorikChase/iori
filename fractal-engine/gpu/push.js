@@ -450,7 +450,7 @@ export async function createPush(R, { walkers = 32768 } = {}) {
   });
 
   const compile = async (code) => {
-    const m = device.createShaderModule({ code });
+    const m = device.createShaderModule({ code: R.salt ? R.salt(code) : code });
     const errs = (await m.getCompilationInfo()).messages.filter((x) => x.type === 'error');
     if (errs.length) throw new Error('wgsl: ' + errs.map((x) => `${x.lineNum}:${x.linePos} ${x.message}`).join('\n'));
     return m;

@@ -65,7 +65,7 @@ const PROFILES = {
   desktop: { ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, cpu: 1, net: { latency: 30, down: 20e6 } },
   phone: { ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, cpu: 4, net: { latency: 150, down: 9e6 } },
 };
-const STEPS = ['html', 'boot', 'worker', 'grow', 'modules', 'adapter', 'device', 'wgsl', 'march', 'lens', 'display', 'push', 'sense', 'loop', 'frame', 'sharp'];
+const STEPS = ['html', 'boot', 'worker', 'grow', 'modules', 'adapter', 'device', 'wgsl', 'march', 'display', 'frame', 'lens', 'sense', 'push', 'loop', 'sharp'];
 
 const { chromium } = loadPlaywright();
 const srv = await serve();
@@ -108,7 +108,8 @@ async function setup(prof) {
 // one load: the marks once 'sharp' lands (or 25 s pass), and what the growth canvas showed
 async function load(page, url, reload) {
   if (reload) await page.reload({ waitUntil: 'commit' }); else await page.goto(url, { waitUntil: 'commit' });
-  await page.waitForFunction(() => window.__fe && window.__fe.boot && ('sharp' in window.__fe.boot.marks || window.__fe.error), null, { timeout: 60000, polling: 100 }).catch(() => {});
+  // sharp, and every engine in (P2 compiles them behind the first frame; a reload while one compiles waits for it)
+  await page.waitForFunction(() => window.__fe && window.__fe.boot && (('sharp' in window.__fe.boot.marks && window.__fe.ready) || window.__fe.error), null, { timeout: 60000, polling: 100 }).catch(() => {});
   if (!(await page.evaluate(() => !!(window.__fe && window.__fe.boot)))) return { marks: {}, grow: [], painter: null, seen: { gap: 0 }, error: 'never booted', growHidden: false };
   return page.evaluate(() => ({ marks: { ...window.__fe.boot.marks }, grow: window.__fe.boot.grow, painter: window.__fe.boot.painter || null, seen: window.__growSeen, error: window.__fe.error || null,
     // the GPU canvas's first frame is under the growth: a pixel of the growth canvas once handed over must be clear

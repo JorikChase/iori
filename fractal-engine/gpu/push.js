@@ -463,16 +463,16 @@ export async function createPush(R, { walkers = 32768 } = {}) {
     if (pk && pk.collage) return R.variant(...collageWalk(pk));
     return (pk && drives(pk.formula) && R.variant(...driveWalk())) || walkPipe;
   };
-  const walkPipe = device.createComputePipeline({
+  const walkPipe = await device.createComputePipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, viewLayout] }),
     compute: { module: await compile(WALK), entryPoint: 'walk' },
   });
-  const resolvePipe = device.createComputePipeline({
+  const resolvePipe = await device.createComputePipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [resolveLayout] }),
     compute: { module: await compile(RESOLVE), entryPoint: 'resolve' },
   });
   const dispModule = await compile(DISPLAY);
-  const dispPipe = device.createRenderPipeline({
+  const dispPipe = await device.createRenderPipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [dispLayout] }),
     vertex: { module: dispModule, entryPoint: 'vs' },
     fragment: { module: dispModule, entryPoint: 'fs', targets: [{ format }] },

@@ -180,7 +180,7 @@ export async function createSense(R, { cols = 32, rows = 20 } = {}) {
   const module = device.createShaderModule({ code: R.salt ? R.salt(SENSE) : SENSE });
   const errs = (await module.getCompilationInfo()).messages.filter((m) => m.type === 'error');
   if (errs.length) throw new Error('wgsl: ' + errs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
-  const pipe = device.createComputePipeline({
+  const pipe = await device.createComputePipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, layout] }),
     compute: { module, entryPoint: 'sense' },
   });

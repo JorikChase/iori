@@ -2575,3 +2575,43 @@ phone run just before that change); `run-paper.mjs` 109/109 and `--phone` 109/10
 first frame, none left showing); `run-bench.mjs --ref b0a9549` ∞ dB and SSIM 1.0000 on every scene, ×0.94–1.12; `run-boot.mjs`
 39/42 on the run whose numbers are above (the three were phone-warm "blocks before the GPU", since relaxed to "or the
 GPU first"); `site.py check` passes.
+
+### P2: the first frame after MARCH, 2026-12-07
+
+iori: "its really much faster even on metasurface transports as well as the init", then "Yes, start P2".
+
+*Built:* the field draws from the moment MARCH is in. The sensing pass, push and the loop compile behind it, one at a
+time so they never stack in the GPU process: sense first (a grab needs it), then push, then the loop. What needs one
+waits for it as for a JIT (a grab before sense is in does nothing; P before push is in stays in pull). A link that opens
+in push or the loop waits for its engine before the first frame, as before. `__fe.ready` now means every engine is in
+(the rigs wait for it); the first frame comes earlier. Every pipeline on the boot path is created async
+(`createComputePipelineAsync`, `createRenderPipelineAsync`: MARCH, the display, push's three, sense, the loop's two),
+so the page's thread is never held by a compile; the lens map compiles in the background (`R.lensReady`) and a lens
+opened before it is in shows no map yet.
+
+**Measured** (run-boot, true cold = `&cold=all`, 2 runs each, ms from navigation start; growth on / off):
+
+| | first GPU frame | sharp (32 samples) | every engine in | page's longest stall |
+|---|---|---|---|---|
+| desktop cold, before P2 | 9582–11048 | 14142–15666 | = first frame | 2.4–3.2 s |
+| desktop cold, P2 | 4986, 4987 / 4343, 4477 | 9036–10768 | 9505–12006 | ≤ 150 ms |
+| desktop warm, P2 | 1004, 1046 / 975, 990 | 2192–2279 | 1198–1289 | ≤ 161 ms |
+| phone cold, before P2 | 10930–13860 | 12473–15422 | = first frame | (not seen under throttling) |
+| phone cold, P2 | 5612, 5417 / 5404, 5327 | 6865–7155 | 11645–13055 | ≤ 51 ms |
+| phone warm, P2 | 2542, 2496 / 2759, 2370 | 3104–4552 | 2561–3113 | ≤ 44 ms |
+
+A first visit's frame is ×2 sooner on the desktop and ×2.4 on the phone profile; the growth now covers ~4–3 s instead
+of ~10 s. On a cold desktop the 32 still samples take longer than before (the GPU is compiling push meanwhile), but
+they still land a second or more before push does.
+
+**Found while measuring:** a reload while a background compile runs held the new page's thread for 4–4.7 s on the
+phone profile (the old page's compile finishing in the GPU process). A user who reloads in the first ~10 s of a first
+visit meets it; P3 (smaller shaders) shortens the window. The rig now reloads only once everything is in.
+
+**Verified 2026-12-07** (one GPU rig at a time): `node --test` 160/160; run-boot 28/28 growth checks (true cold, 2 runs);
+`run-parity.mjs` PASS; `run-bench.mjs --ref b0a9549` ∞ dB, SSIM 1.0000 on every scene, ×0.98–1.11; `run-touch.mjs`
+59/59 (twice); `--desktop` 35/35 twice, but 34/35 in two other runs — once a check not captured, once "a driven formula
+grows while its variant compiles" saw no growth. The rigs now start ~10 s later (they wait for every engine), so the
+check reads `R.hasVariant('march')` first and says when the variant was in already; whether that was the cause is open.
+`run-paper.mjs` 109/109 and `--phone` 109/109 (the phone run failed once in a batch of all six rigs; its output was not
+kept, and it passed alone). The bench's first run in that batch also exited 1 and passed alone.

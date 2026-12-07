@@ -156,7 +156,7 @@ export async function createLoop(R) {
       { binding: 3, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
     ],
   });
-  const stepPipe = device.createComputePipeline({
+  const stepPipe = await device.createComputePipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, layout] }),
     compute: { module: await compile(LOOP), entryPoint: 'loopStep' },
   });
@@ -167,7 +167,7 @@ export async function createLoop(R) {
     ],
   });
   const showModule = await compile(SHOW);
-  const showPipe = device.createRenderPipeline({
+  const showPipe = await device.createRenderPipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [showLayout] }),
     vertex: { module: showModule, entryPoint: 'vs' },
     fragment: { module: showModule, entryPoint: 'fs', targets: [{ format }] },

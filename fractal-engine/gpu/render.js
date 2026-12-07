@@ -525,7 +525,6 @@ fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
 // shader compiler cannot strip, so the rigs can measure a cold compile past the caches: MARCH, the lens and the
 // background variants, and with opts.coldAll push, sense and the loop too (a true first visit, test/run-boot.mjs)
 export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll = false } = {}) {
-  const marking = !!mark;
   if (!mark) mark = () => {};
   if (!navigator.gpu) throw new Error('no-webgpu');
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -577,16 +576,15 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
   if (errs.length) throw new Error('wgsl: ' + errs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
   mark('wgsl');
 
-  const marchPipe = device.createComputePipeline({
+  // async (DESIGN.md "Progressive load", P2): the synchronous call held the page's thread for the whole compile,
+  // 2.4–3.2 s on a first visit, and the growth's worker and every input waited with it
+  const marchPipe = await device.createComputePipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, viewLayout] }),
     compute: { module: marchModule, entryPoint: 'march' },
   });
-  // the pipeline call returns at once; the GPU process compiles it before it answers the next round trip,
-  // so the boot's mark waits for one (otherwise the compile shows up under the next step's wait)
-  if (marking) await device.queue.onSubmittedWorkDone();
   mark('march');
   const dispModule = device.createShaderModule({ code: DISPLAY });
-  const dispPipe = device.createRenderPipeline({
+  const dispPipe = await device.createRenderPipelineAsync({
     layout: device.createPipelineLayout({ bindGroupLayouts: [dispLayout] }),
     vertex: { module: dispModule, entryPoint: 'vs' },
     fragment: { module: dispModule, entryPoint: 'fs', targets: [{ format }] },
@@ -637,14 +635,19 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
       { binding: 2, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } },
     ],
   });
-  const lensModule = device.createShaderModule({ code: salt(LENS) });
-  const lensErrs = (await lensModule.getCompilationInfo()).messages.filter((m) => m.type === 'error');
-  if (lensErrs.length) throw new Error('wgsl lens: ' + lensErrs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
-  const lensPipe = device.createComputePipeline({
-    layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, lensLayout] }),
-    compute: { module: lensModule, entryPoint: 'lensMap' },
-  });
-  mark('lens');
+  // the lens's map compiles behind the first frame (P2): a lens opened before it is ready draws no map until it is
+  let lensPipe = null;
+  const lensReady = (async () => {
+    const lensModule = device.createShaderModule({ code: salt(LENS) });
+    const lensErrs = (await lensModule.getCompilationInfo()).messages.filter((m) => m.type === 'error');
+    if (lensErrs.length) throw new Error('wgsl lens: ' + lensErrs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
+    lensPipe = await device.createComputePipelineAsync({
+      layout: device.createPipelineLayout({ bindGroupLayouts: [formulaLayout, lensLayout] }),
+      compute: { module: lensModule, entryPoint: 'lensMap' },
+    });
+    mark('lens');
+  })();
+  lensReady.catch((e) => console.error(e));
   const lvBuf = device.createBuffer({ size: 256, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const drecBuf = device.createBuffer({ size: 160, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   const mkLensTex = (lw, lh) => device.createTexture({
@@ -740,9 +743,11 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
       layout: lensLayout,
       entries: [{ binding: 0, resource: { buffer: lvBuf } }, { binding: 1, resource: { buffer: drecBuf } }, { binding: 2, resource: lensTex.createView() }],
     });
+    const lpipe = cpipe || (packed && drives(packed.formula) && variant('lens+dov', withDriveOverlay(withDrive(LENS)), [formulaLayout, lensLayout], 'lensMap')) || lensPipe;
+    if (!lpipe) return;
     const enc = device.createCommandEncoder();
     const cp = enc.beginComputePass();
-    cp.setPipeline(cpipe || (packed && drives(packed.formula) && variant('lens+dov', withDriveOverlay(withDrive(LENS)), [formulaLayout, lensLayout], 'lensMap')) || lensPipe);
+    cp.setPipeline(lpipe);
     cp.setBindGroup(0, formulaGroup);
     cp.setBindGroup(1, group);
     cp.dispatchWorkgroups(Math.ceil(L.size[0] / 8), Math.ceil(L.size[1] / 8));
@@ -1171,6 +1176,9 @@ fn grid(@builtin(global_invocation_id) gid: vec3u) {
   // the push engine shares the device, the canvas and the formula buffers
   return {
     get waiting() { return waiting(); },
+    // whether a variant's pipeline is built (tests: a driven formula grows only while its variant is not)
+    hasVariant: (key) => !!(variants.get(key) && variants.get(key).pipe),
+    lensReady,
     salt: nonce && coldAll ? saltAll : null,
     device, ctx, format, headBuf, opsBuf, formulaLayout, resize, setFormula, setCollage, collageReady, collageJitReady, collageStep, frame, present, lens, setLens, renderThumb, variant, driveWords,
     compileJit, compileStructureJit, renderStill, deGrid, setTiming, marchMs, readAccum,

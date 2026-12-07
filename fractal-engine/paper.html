@@ -199,7 +199,9 @@
         draws the opening view on the CPU: one ray, then two by two, four by four, each pass twice as fine, as hard
         square blocks with the same camera, lamp and colour. The first frame from the GPU replaces them where they
         stand. The same happens whenever a change needs a shader that is not ready yet: a driven formula's variant, a
-        collage's march.</p>
+        collage's march. The other engines (push, the loop, the sensing a grab reads) compile behind the first frame,
+        so the field is there to look at and fly through while they arrive; the push and loop modes, and the grab,
+        start working when theirs is in.</p>
       <table class="use">
         <tr><th></th><th>Desktop</th><th>Touch</th></tr>
         <tr><td>Look</td><td>drag</td><td>one finger</td></tr>

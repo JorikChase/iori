@@ -4114,6 +4114,7 @@ async function step() {
   govern(moving);
 
   // a collage has no one map for the loop to feed back through
+  // (while push or the loop still compiles, P2, the field draws in pull)
   if (!P || (state.mode === 'loop' && (!LP || state.collage))) state.mode = 'pull';
   const E = mode === 'push' ? P : mode === 'loop' ? LP : R;
   if (E.resize(canvas.width * state.scale, canvas.height * state.scale)) state.n = 0;
@@ -4992,28 +4993,38 @@ async function start() {
     return;
   }
   showDoc(doc());
-  try {
-    P = await createPush(R);
-  } catch (e) {
-    // pull still works without push
-    console.error(e);
-    window.__fe.error = String(e.message || e);
-    state.mode = 'pull';
-  }
-  mark('push');
-  try { S = await createSense(R); } catch (e) { console.error(e); }
-  mark('sense');
-  try { LP = await createLoop(R); } catch (e) { console.error(e); window.__fe.error = String(e.message || e); }
-  mark('loop');
   R.device.lost.then((info) => { console.error('device lost', info.message); document.getElementById('nogpu').hidden = false; });
+  // P2 (DESIGN.md "Progressive load"): the field draws from the moment MARCH is in; the other engines compile behind
+  // it, one at a time so they do not stack in the GPU process — the sensing pass first (a grab needs it), then push,
+  // then the loop. Until one is in, what needs it waits (a grab, P to push), as before a formula's JIT. A link that
+  // opens in push or the loop waits for its engine before the first frame.
+  const engines = (async () => {
+    try { S = await createSense(R); } catch (e) { console.error(e); }
+    mark('sense');
+    try {
+      P = await createPush(R);
+    } catch (e) {
+      // pull still works without push
+      console.error(e);
+      window.__fe.error = String(e.message || e);
+      if (state.mode === 'push') state.mode = 'pull';
+    }
+    mark('push');
+    try { LP = await createLoop(R); } catch (e) { console.error(e); window.__fe.error = String(e.message || e); }
+    mark('loop');
+  })();
+  const opening = state.mode;
+  if (opening !== 'pull') await engines;
   remember();
   if (EMBED) {
     // the loop's window: on the plane through the origin facing the camera, &win= its half height
     if (EMBED.has('win')) { placeLoopWindow(); state.loopWin.o = [0, 0, 0]; state.loopWin.hh = +EMBED.get('win'); state.loopSeed = 2; }
     openEmbed((EMBED.get('open') || '').split(',').filter(Boolean));
   }
-  window.__fe.ready = true;
   requestAnimationFrame(tick);
+  await engines;
+  // every engine is in: what the rigs wait for
+  window.__fe.ready = true;
 }
 
 // A paper figure's play glyph (paper/paper.js) posts { fe: 'play', on }; only from the page framing it.

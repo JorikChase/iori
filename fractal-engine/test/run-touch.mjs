@@ -101,7 +101,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.stack || e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(`${base}/fractal-engine/?nonce=${1 + Math.floor(Math.random() * 1e8)}`, { waitUntil: 'load' });   // a nonce: the shaders compile cold, as on a first visit, so the growth shows
-await page.waitForFunction(() => window.__fe && window.__fe.state && window.__fe.state.n > 4, null, { timeout: 60000 });
+await page.waitForFunction(() => window.__fe && window.__fe.ready && window.__fe.state && window.__fe.state.n > 4, null, { timeout: 90000 });
 await page.evaluate(() => { window.__fe.dry = true; });
 const cdp = await ctx.newCDPSession(page);
 const T = fingers(cdp);
@@ -142,7 +142,7 @@ for (const pre of ['', 'desktop: ']) await check(`${pre}the growth hands over`, 
 // a driven formula before the drivers' variant has compiled: it grows from one ray, and the variant's first
 // frame hands over (the drivers' variant is compiled once per session: this is the first driven formula)
 for (const pre of ['', 'desktop: ']) await check(`${pre}a driven formula grows while its variant compiles`, async () => {
-  const before = await fe(() => ({ text: window.__fe.state.text, cam: JSON.parse(JSON.stringify(window.__fe.state.cam)) }));
+  const before = await fe(() => ({ text: window.__fe.state.text, cam: JSON.parse(JSON.stringify(window.__fe.state.cam)), built: window.__fe.engines.R.hasVariant('march') }));
   const text = await fe(async () => {
     const C = await import('./core/index.js');
     return C.format(C.normalize({ ...C.parse('bulb 8 · +c ×10 bail=2'), drive: { nodes: [{ id: 'i', type: 'i', in: {}, p: {} }], bind: [{ to: 'A0.n', from: 'i', lo: 3, hi: 9 }] } }));
@@ -152,6 +152,9 @@ for (const pre of ['', 'desktop: ']) await check(`${pre}a driven formula grows w
   const waitedOut = await page.waitForFunction(() => { const g = document.getElementById('grow'); return !window.__fe.engines.R.waiting && g.hidden; }, null, { timeout: 60000, polling: 50 }).then(() => true, () => false);
   await fe((b) => { window.__fe.setFormula(b.text); window.__fe.setCamera(b.cam.pos, b.cam.yaw, b.cam.pitch); }, before);
   await settle(8);
+  // the variant may be in already (something drew a driven thumbnail while the engines compiled, P2): then the GPU
+  // draws the formula at once and nothing should grow
+  if (before.built) return { ok: !seen && waitedOut, note: `the drivers' variant was in already: ${seen ? 'grew anyway' : 'no growth, as it should'}` };
   return { ok: seen && waitedOut, note: `${seen ? 'grew' : 'no growth seen'} while compiling; ${waitedOut ? 'handed over when the variant drew' : 'never handed over'}` };
 });
 const cam = () => fe(() => JSON.parse(JSON.stringify(window.__fe.state.cam)));

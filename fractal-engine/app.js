@@ -89,6 +89,7 @@ import { DEFAULT, LOOK } from './ui/defaults.js';
 import { boot, mark } from './ui/boot.js';
 import { grow, saveLast } from './ui/grow.js';
 import { display as toneMap } from './core/preview.js';
+import { hilbertSpiral, pickTile } from './core/tiles.js';
 
 // every module above has been evaluated (DESIGN.md "Progressive load": the boot's marks)
 mark('modules');
@@ -4465,6 +4466,64 @@ const baseName = () => 'fractal-' + hashDoc(doc());
 const progress = (p) => { if (state.exporting) { state.exporting.progress = p; drawStructureNow(); } };
 const stillSize = (long) => (canvas.width >= canvas.height ? [long, Math.round((long * canvas.height) / canvas.width)] : [Math.round((long * canvas.width) / canvas.height), long]);
 
+// ---------- a still, live (DESIGN.md "Progressive load", P5) ------------------------------------------------------
+// The tile size this machine renders a 64-sample tile in ~400 ms at (P5). The first still on a machine renders at 256 px
+// and times its own tiles (from the moment one starts to its pixels landing: the march, the readback, the copy into the
+// image — a probe of the march alone was ~5× off); the size picked from them is remembered in this browser (fe:tile) for
+// the next. __fe.stillTile(null) forgets it.
+const TILE_KEY = 'fe:tile';
+function rememberedTile() {
+  try { const t = JSON.parse(localStorage.getItem(TILE_KEY) || 'null'); if (t && [128, 256, 512, 1024].includes(t.tile)) return t.tile; } catch { /* blocked */ }
+  return null;
+}
+function calibrateTile(times, samples) {
+  // the median tile, past the first (it pays for the pipeline's first use)
+  const ks = times.slice(1).map((q) => Math.max(q.ms - 37, 1) / (q.px * samples)).sort((a, b) => a - b);
+  if (!ks.length) return null;
+  const k = ks[Math.floor(ks.length / 2)], tile = pickTile(k, samples);
+  try { if (!EMBED) localStorage.setItem(TILE_KEY, JSON.stringify({ tile, k, at: Date.now() })); } catch { /* blocked */ }
+  return tile;
+}
+
+// The still's tiles over the view: a canvas the size of the screen, each finished tile drawn into its place, a hairline
+// rectangle on the one rendering; every key and pointer captured while it lives (Esc cancels).
+function stillOverlay(W, H) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const c = document.createElement('canvas');
+  c.id = 'still';
+  c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr);
+  const g = c.getContext('2d');
+  // what is not rendered yet sits under a veil, so each finished tile reads as it lands (the view under is the same
+  // picture at the screen's resolution; without the veil a landing tile hardly shows)
+  g.fillStyle = 'rgba(0, 0, 0, 0.5)';
+  g.fillRect(0, 0, c.width, c.height);
+  const box = document.createElement('div');
+  box.id = 'stilltile';
+  box.hidden = true;
+  document.body.append(c, box);
+  const sx = innerWidth / W, sy = innerHeight / H;
+  const live = { cancelled: false };
+  live.start = ([x, y, w, h]) => {
+    box.hidden = false;
+    Object.assign(box.style, { left: `${x * sx}px`, top: `${y * sy}px`, width: `${w * sx}px`, height: `${h * sy}px` });
+  };
+  live.land = ([x, y, w, h], img) => {
+    // whole device pixels, so neighbouring tiles meet without a seam of the veil between them
+    const X0 = Math.round(x * sx * dpr), Y0 = Math.round(y * sy * dpr), X1 = Math.round((x + w) * sx * dpr), Y1 = Math.round((y + h) * sy * dpr);
+    // drawn one device pixel wider each side: a scaled bitmap's edge texels blend with nothing and would let the veil show
+    createImageBitmap(img).then((bm) => { g.clearRect(X0, Y0, X1 - X0, Y1 - Y0); g.drawImage(bm, X0 - 1, Y0 - 1, X1 - X0 + 2, Y1 - Y0 + 2); bm.close(); });
+  };
+  const block = (e) => {
+    if (e.type === 'keydown' && e.key === 'Escape') live.cancelled = true;
+    e.stopImmediatePropagation();
+    if (e.cancelable && e.type !== 'keyup') e.preventDefault();
+  };
+  const types = ['keydown', 'keyup', 'pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchstart', 'touchmove', 'touchend', 'dblclick', 'click', 'contextmenu'];
+  for (const t of types) addEventListener(t, block, { capture: true, passive: false });
+  live.remove = () => { for (const t of types) removeEventListener(t, block, { capture: true }); c.remove(); box.remove(); };
+  return live;
+}
+
 // where: for the video, 'auto' (a folder or a ZIP the user picks) or 'opfs' (browser storage; tests)
 // maxFrames: for the video, stop after this many frames (tests)
 async function exportAs(kind, where = 'auto', maxFrames = Infinity) {
@@ -4477,11 +4536,24 @@ async function exportAs(kind, where = 'auto', maxFrames = Infinity) {
     if (kind === 'still') {
       if (!state.collage) await R.compileJit(state.formula).catch(() => {});
       const [W, H] = stillSize(3840);
-      const img = await R.renderStill(pullView(b, clear), W, H, { tile: 512, samples: 64, onProgress: progress });
+      const v = pullView(b, clear);
+      // P5: the tiles land live over the view, centre-out in Hilbert-ordered blocks, a hairline on the one in progress;
+      // the hand is locked out until it is done, Esc cancels
+      const known = rememberedTile(), tile = known || 256;
+      const live = stillOverlay(W, H);
+      const times = [];
+      let img, began = 0;
+      try {
+        img = await R.renderStill(v, W, H, { order: hilbertSpiral(W, H, tile), samples: 64, onProgress: progress, cancelled: () => live.cancelled,
+          onTileStart: (t) => { began = performance.now(); live.start(t); },
+          onTile: (t, im) => { times.push({ ms: performance.now() - began, px: t[2] * t[3] }); live.land(t, im); } });
+      } finally { live.remove(); }
+      if (!known && times.length >= 3) calibrateTile(times, 64);
+      if (live.cancelled) return { cancelled: true, W, H, tile };
       const png = await (await img.convertToBlob({ type: 'image/png' })).arrayBuffer();
       const blob = new Blob([pngWithState(png, sceneDoc({ kind: 'still', width: W, height: H, samples: 64 }))], { type: 'image/png' });
       download(blob, `${baseName()}-${W}x${H}.png`);
-      return { W, H, bytes: blob.size, jit: R.jitReady };
+      return { W, H, bytes: blob.size, jit: R.jitReady, tile };
     }
     if (kind === 'video') return await exportVideo(b, clear, where, maxFrames);
     if (kind === 'splats') {
@@ -4747,6 +4819,9 @@ window.__fe = {
   ringItems: () => ring && ring.items.map((it) => ({ D: +(it.D || 0).toFixed(1), local: it.local, thumb: !!it.thumb, angle: it.angle && +it.angle.toFixed(2) })),
   replay: () => replay(),
   export: (kind, where, maxFrames) => exportAs(kind, where, maxFrames),
+  // the remembered still tile size (P5); null forgets it, a number sets it
+  stillTile(t) { try { if (t === null) localStorage.removeItem(TILE_KEY); else if (t) localStorage.setItem(TILE_KEY, JSON.stringify({ tile: t, at: Date.now() })); return JSON.parse(localStorage.getItem(TILE_KEY) || 'null'); } catch { return null; } },
+  get stillLive() { const c = document.getElementById('still'), b = document.getElementById('stilltile'); return c ? { tiles: !!c, box: b && !b.hidden ? [b.style.left, b.style.top, b.style.width, b.style.height] : null } : null; },
   // time in thumbnails: how many live renders so far, and the ring's thumbnails (to see them change)
   liveThumbs: () => ({ renders: liveRenders, ring: ring ? ring.items.map((it) => (it.thumb ? it.thumb.length + ':' + it.thumb.slice(-24) : null)) : null, lineage: [...liveLineage.keys()],
     sites: [...liveSites.keys()], graph: gv && gv.thumbF ? (gv.thumbs.get(gv.thumbF.key) || '').slice(-24) : null,

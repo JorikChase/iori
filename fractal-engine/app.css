@@ -6,7 +6,10 @@ body.grab #field { cursor: grabbing; }
 /* the growth (ui/grow.js): the CPU's blocks over the field until the GPU's first frame, scaled without smoothing */
 #grow { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges; }
-#grow[hidden], #last[hidden] { display: none; }
+#grow[hidden], #last[hidden], #stilltile[hidden] { display: none; }
+/* a still rendering (P5): its finished tiles over the view, a hairline on the one in progress; it takes the hand */
+#still { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: auto; cursor: progress; }
+#stilltile { position: fixed; pointer-events: none; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.7); }
 /* a reload's kept frame (index.html): the same blocks, under the growth */
 #last { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges; }

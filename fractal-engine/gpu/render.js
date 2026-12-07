@@ -985,7 +985,9 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
   // accumulates its samples (with the JIT when it is ready), is tonemapped and read back, and lands in
   // its place in an OffscreenCanvas. The queue is drained after every few samples so the page stays
   // responsive and nothing piles up. onProgress(fraction); returns the canvas.
-  async function renderStill(v, W, H, { tile = 512, samples = 64, onProgress = () => {}, cancelled = () => false } = {}) {
+  // order: the tiles as [x, y, w, h] in the order to render them (P5: core/tiles.js hilbertSpiral), else rows of `tile`;
+  // onTileStart(t) as a tile begins, onTile(t, imageData) as it lands (the app draws both live over the field)
+  async function renderStill(v, W, H, { tile = 512, samples = 64, order = null, onProgress = () => {}, onTileStart = () => {}, onTile = () => {}, cancelled = () => false } = {}) {
     const outCanvas = new OffscreenCanvas(W, H);
     const g2 = outCanvas.getContext('2d');
     if (packed && drives(packed.formula)) await variant.ready(...driveMarch());
@@ -994,11 +996,13 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
     const vb = device.createBuffer({ size: VIEW_FLOATS * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const db = device.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const vd = new Float32Array(VIEW_FLOATS);
-    const tiles = [];
-    for (let y = 0; y < H; y += tile) for (let x = 0; x < W; x += tile) tiles.push([x, y, Math.min(tile, W - x), Math.min(tile, H - y)]);
+    const tiles = order ? order.slice() : [];
+    if (!order) for (let y = 0; y < H; y += tile) for (let x = 0; x < W; x += tile) tiles.push([x, y, Math.min(tile, W - x), Math.min(tile, H - y)]);
     let done = 0;
-    for (const [ox, oy, tw, th] of tiles) {
+    for (const t of tiles) {
+      const [ox, oy, tw, th] = t;
       if (cancelled()) break;
+      onTileStart(t);
       const tt = [0, 1].map(() => device.createTexture({ size: [tw, th], format: 'rgba32float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING }));
       const groups = [0, 1].map((i) => device.createBindGroup({
         layout: viewLayout,
@@ -1017,8 +1021,10 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
         cp.end();
         device.queue.submit([enc.finish()]);
         c = 1 - c;
-        if (s % 4 === 3) await device.queue.onSubmittedWorkDone();
+        if (s % 4 === 3) { await device.queue.onSubmittedWorkDone(); if (cancelled()) break; }
       }
+      // cancelled mid-tile (Esc, P5): nothing of it lands
+      if (cancelled()) { tt.forEach((q) => q.destroy()); break; }
       const out = device.createTexture({ size: [tw, th], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
       const bpr = Math.ceil((tw * 4) / 256) * 256;
       const rb = device.createBuffer({ size: bpr * th, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
@@ -1045,7 +1051,8 @@ export async function createRenderer(canvas, { mark = null, nonce = 0, coldAll =
       }
       rb.unmap();
       g2.putImageData(img, ox, oy);
-      [rb, out, ...tt].forEach((t) => t.destroy());
+      onTile(t, img);
+      [rb, out, ...tt].forEach((q) => q.destroy());
       done++;
       onProgress(done / tiles.length);
     }

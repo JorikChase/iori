@@ -1102,8 +1102,11 @@
       <h2>8. Keeping It: Exports and State</h2>
       <p class="lead">What is on screen leaves as a 4K still, a video, a cloud of Gaussian splats or a mesh, and every file
         carries the formula that made it.</p>
-      <p>The still is 3840 pixels on the long side at 64 samples, rendered by the JIT in 512-pixel tiles that are each
-        exactly their window of the full frame, so the seams do not show. The video walks the lineage from its root to
+      <p>The still is 3840 pixels on the long side at 64 samples, rendered by the JIT in tiles that are each exactly their
+        window of the full frame, so the seams do not show. The tiles land over the view as they finish, from the centre
+        outward in compact patches (blocks spiralling out, the tiles of each block along a Hilbert curve), a hairline
+        around the one rendering and the rest under a veil until its turn. The hand is locked out while it runs;
+        <kbd>Esc</kbd> cancels. The tile size is measured on the first still a machine renders and remembered. The video walks the lineage from its root to
         here at constant visual speed, one PNG per frame. The splats are push samples captured with their covariance and
         written as a 3D Gaussian splatting file <a class="cite" href="#ref-kerbl2023">[33]</a>. The mesh samples the
         distance estimate on a 128³ grid around the focus and extracts the surface with surface nets
@@ -1121,7 +1124,7 @@
       <figure class="engine" data-fig="exports">
         <div class="fe-frame"></div>
         <figcaption>The structure layer: the exports are the four glyphs at the bottom right. A 4K still takes a while (45 s
-          on the arrival view); the live view pauses and a hairline fills while it renders.</figcaption>
+          on the arrival view); its tiles land over the paused view as they finish, and a hairline fills while it renders.</figcaption>
       </figure>
     </section>
 

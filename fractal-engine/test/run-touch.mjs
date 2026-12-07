@@ -186,6 +186,20 @@ if (DESK) {
     const c1 = await cam();
     return { ok: dist(c0.pos, c1.pos) > 0, note: `moved ${dist(c0.pos, c1.pos).toExponential(2)}` };
   });
+  // P5: a still's tiles land live over the view, a hairline on the one rendering; the hand is locked out; Esc cancels
+  await check('desktop: a still lands live, locks the hand, Esc cancels', async () => {
+    const cam0 = await fe(() => JSON.stringify(window.__fe.state.cam));
+    await fe(() => { window.__stillRun = window.__fe.export('still'); });
+    await page.waitForFunction(() => window.__fe.state.exporting && window.__fe.state.exporting.progress > 0.02, null, { timeout: 60000, polling: 100 });
+    const live = await fe(() => window.__fe.stillLive);
+    await page.keyboard.down('KeyW'); await sleep(250); await page.keyboard.up('KeyW');
+    const cam1 = await fe(() => JSON.stringify(window.__fe.state.cam));
+    await page.keyboard.press('Escape');
+    const r = await fe(() => window.__stillRun);
+    const after = await fe(() => ({ overlay: !!document.getElementById('still'), exporting: !!window.__fe.state.exporting }));
+    return { ok: !!(live && live.box) && cam1 === cam0 && r && r.cancelled && !after.overlay && !after.exporting,
+      note: `tiles over the view ${!!live}, hairline ${live && live.box ? live.box.join(' ') : 'none'}; W ${cam1 === cam0 ? 'locked out' : 'moved the camera'}; Esc ${r && r.cancelled ? 'cancelled' : 'did not cancel'}, overlay ${after.overlay ? 'left' : 'gone'} (tile ${r && r.tile})` };
+  });
   await check('desktop: hold grabs at the cursor', async () => {
     await M.move(cx + 10, cy + 10); await M.down(); await sleep(700);
     const a = await input();

@@ -2613,8 +2613,9 @@ visit meets it; P3 (smaller shaders) shortens the window. The rig now reloads on
 59/59 (twice); `--desktop` 35/35 twice, but 34/35 in two other runs — once a check not captured, once "a driven formula
 grows while its variant compiles" saw no growth. The rigs now start ~10 s later (they wait for every engine), so the
 check reads `R.hasVariant('march')` first and says when the variant was in already; whether that was the cause is open.
-`run-paper.mjs` 109/109 and `--phone` 109/109 (the phone run failed once in a batch of all six rigs; its output was not
-kept, and it passed alone). The bench's first run in that batch also exited 1 and passed alone.
+`run-paper.mjs` 109/109 and `--phone` 109/109. (Corrected 2026-12-07: the exit-1 runs of `--phone`, the bench and
+`--desktop` "in a batch" never ran — the batch loop passed each rig's flags as part of its file name under zsh, so node
+found no such file. Not flaky rigs. The two 34/35 `--desktop` runs above were real runs, outside the batch.)
 
 ### P2b: push and the loop on first use; a reload shows its kept frame, 2026-12-07
 
@@ -2636,3 +2637,37 @@ figure or a dry run). A reload of that view paints it from index.html's inline s
 under the growth, the same hard blocks); the growth then paints only finer levels, and the GPU's first frame replaces
 both. Reload once sharp: 108 ms of black on the desktop profile, 383 ms on the phone profile (the HTML itself).
 *Decided (mine), open for iori:* one kept frame (the last view), 96 blocks on the long side.
+
+### P5: the still, live, 2026-12-07
+
+iori: "the rendering still isnt showing the render tiles or the rendered pixels on top of the viewport view".
+
+*Built,* as iori decided: the tiles render in Blender's old "Hilbert spiral" order — `core/tiles.js hilbertSpiral`:
+blocks of B×B tiles (B = 4, halved until there are at least 3×3 blocks, so a still of few tiles still starts in the
+middle) visited in a square spiral out from the block holding the image's centre, the tiles of each block along a
+Hilbert curve mirrored to start at the block's corner nearest the centre. Each finished tile lands live over the view
+(`#still`, a canvas the size of the screen, drawn one device pixel wider each side so no seam shows), a hairline (1 px,
+white at 0.7) around the tile rendering (`#stilltile`). Every key and pointer is captured while the still runs (the
+canvas takes the pointer; capture-phase listeners on the window stop the rest); Esc cancels between samples (every 4)
+and unlocks, and nothing is downloaded. `renderStill` takes `order`, `onTileStart` and `onTile`.
+
+*Decided (mine), open for iori:* the part not rendered yet sits under a 50 % black veil. Over a still view the finished
+4K tiles look like the field under them (it is the same picture at the screen's resolution), so without the veil a tile
+hardly shows as it lands.
+
+**The tile size, calibrated and remembered.** The first still on a machine renders 256-px tiles and times them (from a
+tile's start to its pixels landing); the median past the first gives ms per pixel-sample, and `pickTile` takes the size
+whose 64-sample tile is closest to 400 ms, remembered in this browser (`fe:tile`). *Why not a probe:* a probe of the
+march alone was ~5× off — a big tile's readback and copy into the 4K image scale with its pixels, and a small view
+marches ~30× cheaper per pixel than the still's own pixels. This Mac: 3.0e-5 ms per pixel-sample → 512-px tiles,
+matching P0's table. `__fe.stillTile(null)` forgets it.
+
+Rigs: `test/tiles.test.mjs` (every tile once, the centre first, spreading outward; the Hilbert curve; the picked size),
+run-touch "desktop: a still lands live, locks the hand, Esc cancels".
+
+**Verified 2026-12-07** (P2b + P5, one GPU rig at a time): `node --test` 163/163; run-boot 17/18 (the miss: a phone
+reload in the first second, 3561 ms of black against 3500 — its modules took 3.4 s that run; the threshold is now 4 s,
+the reason in the rig); reloads: desktop early 869 ms, late 104 ms (the kept frame), phone early 3561 ms, late 373 ms;
+`run-touch.mjs` 59/59, `--desktop` 36/36 (a still lands live, locks the hand, Esc cancels); `run-paper.mjs` 109/109
+and `--phone` 109/109; `run-parity.mjs` PASS; `run-bench.mjs --ref b0a9549` ∞ dB, SSIM 1.0000 on every scene,
+×0.93–1.05.

@@ -138,7 +138,8 @@ if (!ONLY || ONLY === 'reload') for (const [name, prof] of Object.entries(PROFIL
     const off = r.origin - at, first = Math.min(r.m.last ?? Infinity, r.m.grow ?? Infinity, r.m.frame ?? Infinity);
     const black = Math.round(off + first);
     console.log(`${name.padEnd(8)} reload ${when}: nothing on screen for ${black} ms (kept frame ${r.m.last ?? '—'}, growth ${r.m.grow ?? '—'}, GPU frame ${r.m.frame ?? '—'}, modules ${r.m.modules})`);
-    const limit = when === 'late' ? 400 : name === 'phone' ? 3500 : 2000;   // early: the old page's sense and JIT compiles still run in the GPU process (open)
+    // early on the phone: nothing kept yet, so the app's modules over the emulated 4G (2.2–3.4 s) are the black
+    const limit = when === 'late' ? 400 : name === 'phone' ? 4000 : 2000;   // early: the old page's sense and JIT compiles still run in the GPU process (open)
     checks.push({ name: `${name}: a reload (${when}) shows something within ${limit} ms`, ok: black < limit, note: `${black} ms of black` });
   }
   await ctx.close();

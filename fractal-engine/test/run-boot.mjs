@@ -117,6 +117,34 @@ async function load(page, url, reload) {
 }
 
 const rows = [], checks = [];
+
+// a reload while the first visit is still compiling behind its first frame (iori 2026-12-07: "reloading it … is still
+// about 5-10 s of black"): how long from the reload until anything is on screen, a growth block or a GPU frame
+if (!ONLY || ONLY === 'reload') for (const [name, prof] of Object.entries(PROFILES)) {
+  const { ctx, page } = await setup(prof);
+  const url = `${base}/fractal-engine/?boot&nonce=${1 + Math.floor(Math.random() * 1e8)}&cold=all`;
+  await page.goto(url, { waitUntil: 'commit' });
+  // early: 300 ms after the first frame (the sensing pass and the JIT still compiling); late: once the view was sharp
+  // and kept (the app saves its last sharp frame, which a reload shows at once)
+  for (const when of ['early', 'late']) {
+    if (when === 'early') await page.waitForFunction(() => window.__fe && window.__fe.boot && 'frame' in window.__fe.boot.marks, null, { timeout: 60000, polling: 50 }).catch(() => {});
+    else await page.waitForFunction(() => window.__fe && window.__fe.boot && 'sharp' in window.__fe.boot.marks, null, { timeout: 60000, polling: 50 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, when === 'early' ? 300 : 1500));
+    const at = Date.now();
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => window.__fe && window.__fe.boot && ('frame' in window.__fe.boot.marks || window.__fe.error), null, { timeout: 60000, polling: 50 }).catch(() => {});
+    const r = await page.evaluate(() => ({ origin: performance.timeOrigin, m: { ...window.__fe.boot.marks } })).catch(() => null);
+    if (!r) continue;
+    const off = r.origin - at, first = Math.min(r.m.last ?? Infinity, r.m.grow ?? Infinity, r.m.frame ?? Infinity);
+    const black = Math.round(off + first);
+    console.log(`${name.padEnd(8)} reload ${when}: nothing on screen for ${black} ms (kept frame ${r.m.last ?? '—'}, growth ${r.m.grow ?? '—'}, GPU frame ${r.m.frame ?? '—'}, modules ${r.m.modules})`);
+    const limit = when === 'late' ? 400 : name === 'phone' ? 3500 : 2000;   // early: the old page's sense and JIT compiles still run in the GPU process (open)
+    checks.push({ name: `${name}: a reload (${when}) shows something within ${limit} ms`, ok: black < limit, note: `${black} ms of black` });
+  }
+  await ctx.close();
+}
+if (ONLY === 'reload') { for (const c of checks) console.log(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}  — ${c.note}`); await browser.close(); srv.close(); process.exit(checks.every((c) => c.ok) ? 0 : 1); }
+
 for (const [name, prof] of Object.entries(PROFILES)) {
   if (ONLY && name !== ONLY) continue;
   for (const growOn of [true, false]) {

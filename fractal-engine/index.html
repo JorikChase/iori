@@ -59,6 +59,7 @@
 </head>
 <body>
     <canvas id="field"></canvas>
+    <canvas id="last" aria-hidden="true" hidden></canvas>
     <canvas id="grow" aria-hidden="true" hidden></canvas>
     <script>
       // the growth's worker, started as the page is parsed so its few modules load ahead of the app's (ui/grow.js
@@ -74,6 +75,21 @@
             w.postMessage({ type: 'canvas', canvas: off }, [off]);
             G.offscreen = true;
             G.link = { hash: location.hash, search: location.search, w: Math.max(1, Math.round(innerWidth)), h: Math.max(1, Math.round(innerHeight)), dpr: devicePixelRatio };
+            // the last sharp frame of this very view, if the app kept one: a reload shows it at once, as blocks, under the
+            // growth (which then paints only finer levels) until the GPU's first frame
+            if (!/[?&]embed(&|=|$)/.test(location.search)) try {
+              var last = JSON.parse(localStorage.getItem('fe:last') || 'null');
+              if (last && last.key === location.hash + '|' + location.search + '|' + G.link.w + 'x' + G.link.h) {
+                var lc = document.getElementById('last'), bin = atob(last.d), img;
+                lc.width = last.w; lc.height = last.h;
+                img = lc.getContext('2d').createImageData(last.w, last.h);
+                for (var i = 0; i < last.w * last.h; i++) { img.data[i * 4] = bin.charCodeAt(i * 3); img.data[i * 4 + 1] = bin.charCodeAt(i * 3 + 1); img.data[i * 4 + 2] = bin.charCodeAt(i * 3 + 2); img.data[i * 4 + 3] = 255; }
+                lc.getContext('2d').putImageData(img, 0, 0);
+                lc.hidden = false;
+                G.link.last = { w: last.w, h: last.h };
+                G.lastAt = performance.now();
+              }
+            } catch (e) { /* blocked storage, a bad snapshot */ }
             w.postMessage(Object.assign({ type: 'link' }, G.link));
             c.hidden = false;
           }

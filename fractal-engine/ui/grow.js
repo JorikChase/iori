@@ -23,6 +23,29 @@ const OFF = new URLSearchParams(location.search).get('grow') === '0';
 let worker = null, canvas = null, ctx = null, inWorker = false, gen = 0, key = null, levels = new Map(), t0 = 0, restartAt = 0;
 // go(): the app's modules are in, so the worker's (the same files) come from the cache: it loads them now
 const go = () => { if (ensure()) worker.postMessage({ type: 'go' }); };
+// The last sharp frame of the view on screen, kept for a reload (index.html hands it to the worker as the page is parsed):
+// rgb bytes at most 96 blocks on the long side, keyed by the link, the window's size and the query. Not in a paper figure
+// (nothing of a figure is stored). frame: { w, h, data } floats as the accumulation holds them; tone(rgb) → bytes.
+export function saveLast(frame, tone) {
+  try {
+    const W = Math.max(1, Math.round(innerWidth)), H = Math.max(1, Math.round(innerHeight));
+    const n = 96, cols = W >= H ? n : Math.max(1, Math.round((n * W) / H)), rows = W >= H ? Math.max(1, Math.round((n * H) / W)) : n;
+    const out = new Uint8Array(cols * rows * 3);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      // a box over the accumulation's texels under this block
+      const x0 = Math.floor((x * frame.w) / cols), x1 = Math.max(x0 + 1, Math.floor(((x + 1) * frame.w) / cols));
+      const y0 = Math.floor((y * frame.h) / rows), y1 = Math.max(y0 + 1, Math.floor(((y + 1) * frame.h) / rows));
+      const c = [0, 0, 0]; let k = 0;
+      for (let v = y0; v < y1; v += 2) for (let u = x0; u < x1; u += 2) { const o = (v * frame.w + u) * 4; c[0] += frame.data[o]; c[1] += frame.data[o + 1]; c[2] += frame.data[o + 2]; k++; }
+      out.set(tone(c.map((q) => q / Math.max(k, 1))), (y * cols + x) * 3);
+    }
+    let bin = '';
+    for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+    localStorage.setItem('fe:last', JSON.stringify({ key: location.hash + '|' + location.search + '|' + W + 'x' + H, w: cols, h: rows, d: btoa(bin) }));
+    return true;
+  } catch { return false; }
+}
+
 export const grow = { active: false, want, handover, go, start: ensure, get gen() { return gen; }, get painter() { return inWorker ? 'worker' : 'page'; } };
 
 if (OFF) { const c = document.getElementById('grow'); if (c) c.hidden = true; }
@@ -44,6 +67,7 @@ function adopt() {
     const job = linkJob(G.link);
     if (job) { gen = 1; grow.active = true; key = jobKey(job, G.link.w, G.link.h); t0 = G.t0; restartAt = G.t0; canvas.hidden = false; } else canvas.hidden = true;
   }
+  if (G.lastAt != null) mark('last', true, G.lastAt);
   for (const e of G.queue) onBand(e);
   boot.painter = inWorker ? 'worker' : 'page';
   return true;
@@ -91,6 +115,8 @@ function want(job) {
   restartAt = now;
   key = k;
   gen++;
+  // another view than the link's: a kept frame under it would be stale
+  { const kept = document.getElementById('last'); if (kept) kept.hidden = true; }
   grow.active = true;
   levels = new Map();
   t0 = now;
@@ -101,6 +127,8 @@ function want(job) {
 }
 
 function handover() {
+  const kept = document.getElementById('last');
+  if (kept) kept.hidden = true;
   if (!grow.active && (!canvas || canvas.hidden)) return;
   grow.active = false;
   key = null;

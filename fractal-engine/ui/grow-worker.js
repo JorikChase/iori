@@ -19,6 +19,8 @@
 // loaded (dynamic imports below): on a phone the reference arrives after the app's shaders have started
 // compiling, and a 2-D context made then waits for the GPU process to finish the compile (P0).
 let gen = 0, surf = null, sctx = null, levels = new Map();
+// the block size (CSS px) of a snapshot on screen (a reload's last sharp frame): the growth paints only finer levels
+let floorBs = Infinity;
 let parseAny, previewView, paintBand, linkJob, BOUNDS;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const DUTY_FROM = 4;   // the level from which the worker works half the time (16×10 blocks on a desktop)
@@ -51,13 +53,16 @@ onmessage = (e) => {
   // canvas takes the screen's size now, so nothing about it is left for later
   if (m.type === 'link') {
     if (surf && (surf.width !== m.w || surf.height !== m.h)) { surf.width = m.w; surf.height = m.h; sctx.clearRect(0, 0, m.w, m.h); }
+    // a reload of a view the app saw sharp: the page shows its last frame (index.html, #last) at this block size, and the
+    // growth paints only finer levels over it
+    if (m.last && m.last.w > 0) floorBs = m.w / m.last.w;
     if (gen >= 1) return;
     gen = 1;
     // the link's view waits for go (its modules); then it runs, unless a job came first
     linkMsg = m;
     return;
   }
-  if (m.type === 'job') { gen = m.gen; load().then(() => run(m)).catch(fail(m.gen)); }
+  if (m.type === 'job') { gen = m.gen; floorBs = Infinity; load().then(() => run(m)).catch(fail(m.gen)); }
 };
 
 async function run(job) {
@@ -76,6 +81,8 @@ async function run(job) {
     if (level > 0 && (n > job.maxCells || bs < job.minBlock)) { reason = 'cap'; break; }
     const left = job.budgetMs - (performance.now() - t0);
     if (level > 0 && msPerRay * n > left) { reason = 'budget'; break; }
+    // coarser than the snapshot on screen: nothing to add (a level 0 block would cover it with one colour)
+    if (bs > floorBs * 1.01) { await tick(); continue; }
     const ox = (w - cols * bs) / 2, oy = (h - rows * bs) / 2;
     const foot = (2 * V.th * bs) / h;   // a block's angular size
     const rgba = new Uint8ClampedArray(cols * rows * 4);

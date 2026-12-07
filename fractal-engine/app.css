@@ -6,7 +6,10 @@ body.grab #field { cursor: grabbing; }
 /* the growth (ui/grow.js): the CPU's blocks over the field until the GPU's first frame, scaled without smoothing */
 #grow { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges; }
-#grow[hidden] { display: none; }
+#grow[hidden], #last[hidden] { display: none; }
+/* a reload's kept frame (index.html): the same blocks, under the growth */
+#last { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none;
+  image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* the film gate: four hairline corner marks, the only chrome */
 #gate { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }

@@ -2615,3 +2615,24 @@ grows while its variant compiles" saw no growth. The rigs now start ~10 s later 
 check reads `R.hasVariant('march')` first and says when the variant was in already; whether that was the cause is open.
 `run-paper.mjs` 109/109 and `--phone` 109/109 (the phone run failed once in a batch of all six rigs; its output was not
 kept, and it passed alone). The bench's first run in that batch also exited 1 and passed alone.
+
+### P2b: push and the loop on first use; a reload shows its kept frame, 2026-12-07
+
+iori: "reloading it in a normal browser with the cold boot is still about 5-10 s of black with nothing loading or even
+moving so the user doesnt know if it works for too long". *Found* (run-boot `--only reload`): a reload while the first
+visit compiled push and the loop behind its first frame (~6.5 s of the GPU process) held the new page until they were
+done — 5.1 s of black on the desktop profile, the new page's own modules waiting too.
+
+*Built:* push and the loop compile when first asked for (P, a flow into the loop, a lineage node or link in those
+modes, a splat export; `ensurePush`, `ensureLoop`). Until one is in the field draws in pull and the mode asked for stays.
+The sensing pass alone compiles behind the first frame; `__fe.ready` = the field and the sensing pass;
+`__fe.allEngines()` compiles the rest (the bench calls it). Reload 300 ms after the first frame: 5145 → 863–1709 ms of
+black on the desktop profile (what is left is the sensing pass and the JIT still compiling in the GPU process: open),
+2.9–3.4 s on the phone profile (its modules over 150 ms / 9 Mbit/s, no compile in it).
+
+*Built:* **the kept frame.** Once a view has been sharp (32 still samples, the link written), the app keeps a 96-block
+copy of it in localStorage (`fe:last`: its rgb, keyed by the link, the query and the window's size; never in a paper
+figure or a dry run). A reload of that view paints it from index.html's inline script as the page is parsed (`#last`,
+under the growth, the same hard blocks); the growth then paints only finer levels, and the GPU's first frame replaces
+both. Reload once sharp: 108 ms of black on the desktop profile, 383 ms on the phone profile (the HTML itself).
+*Decided (mine), open for iori:* one kept frame (the last view), 96 blocks on the long side.

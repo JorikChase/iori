@@ -255,6 +255,8 @@ async function benchTree(chromium, roots, outDir, scenes, label) {
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       await page.goto(`${base}/fractal-engine/`, { waitUntil: 'load' });
       await page.waitForFunction(() => window.__fe && (window.__fe.ready || window.__fe.error), null, { timeout: 60000 });
+      // push and the loop compile on first use since P2b: in before any timing (an older reference has no hook)
+      await page.evaluate(() => window.__fe.allEngines && window.__fe.allEngines());
       const r = { errors };
       Object.assign(r, await page.evaluate(pageSetup, sc));
       if (!sc.mode) {

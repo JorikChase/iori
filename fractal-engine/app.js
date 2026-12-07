@@ -87,7 +87,8 @@ import { createSurface, formulaAt, weightsAt, strokeField, wallBands, hardWalls,
 
 import { DEFAULT, LOOK } from './ui/defaults.js';
 import { boot, mark } from './ui/boot.js';
-import { grow } from './ui/grow.js';
+import { grow, saveLast } from './ui/grow.js';
+import { display as toneMap } from './core/preview.js';
 
 // every module above has been evaluated (DESIGN.md "Progressive load": the boot's marks)
 mark('modules');
@@ -155,7 +156,9 @@ const normDoc = (x) => (isCollage(x) ? normCollage(x) : normalize(x));
 function restore(node) {
   if (!node) return;
   exitGrab();
-  const mode = node.mode === 'push' && !P ? 'pull' : node.mode;
+  if (node.mode === 'push') ensurePush();
+  if (node.mode === 'loop') ensureLoop();
+  const mode = node.mode === 'push' && pushFailed ? 'pull' : node.mode;
   const to = normDoc(parseAny(node.text));
   const cam = { pos: [...node.cam.pos], yaw: node.cam.yaw, pitch: node.cam.pitch };
   if (mode === state.mode && docStructure(to) === docStructure(doc())) {
@@ -184,6 +187,7 @@ function walkTo(text, then, commit = true) {
 
 function flowTo(mode) {
   // the flow runs through the formula's map in the loop engine: a collage has none, so it cuts
+  if (!LP) ensureLoop();
   if (!LP || state.collage) { state.mode = mode === 'loop' && state.collage ? 'pull' : mode; if (state.trans && state.trans.kind === 'flow') state.trans = null; return; }
   state.loopSeed = 1;
   placeLoopWindow();
@@ -3768,9 +3772,12 @@ canvas.addEventListener('wheel', (e) => {
 const keys = new Set();
 const MODES = ['pull', 'push', 'loop'];
 function toggleMode() {
-  if (!P) return;
+  if (pushFailed) return;
   const next = MODES[(MODES.indexOf(state.mode) + 1) % MODES.length];
-  if (next === 'loop' && (!LP || state.collage)) { state.mode = 'pull'; }
+  // the engine compiles now if it never has (P2b); the field stays in pull until it is in
+  if (next === 'push') ensurePush();
+  if (next === 'loop' && !state.collage) ensureLoop();
+  if (next === 'loop' && (loopFailed || state.collage)) { state.mode = 'pull'; }
   else if (next === 'loop') {
     // the loop starts from the field just seen, through a window placed where the view was focused
     state.mode = 'loop'; state.loopSeed = 2; placeLoopWindow();
@@ -4110,12 +4117,15 @@ async function step() {
   if (animated && gv && !gv.from && now - (gv.liveAt || 0) > 150 && !gv.param && !gv.dvParam && !gv.band && !gv.picker && !gv.dvDrag) { gv.liveAt = now; drawGraphNow(); }
   const moving = interacting || drifting || !!state.trans || animated;
   // a flow renders in the loop engine whatever mode it is heading for
-  const mode = state.trans && state.trans.kind === 'flow' ? 'loop' : state.mode;
+  let mode = state.trans && state.trans.kind === 'flow' ? 'loop' : state.mode;
   govern(moving);
 
   // a collage has no one map for the loop to feed back through
-  // (while push or the loop still compiles, P2, the field draws in pull)
-  if (!P || (state.mode === 'loop' && (!LP || state.collage))) state.mode = 'pull';
+  // a collage has no one map for the loop; a failed engine leaves the field in pull
+  if ((state.mode === 'push' && pushFailed) || (state.mode === 'loop' && (loopFailed || state.collage))) state.mode = 'pull';
+  // while push or the loop compiles (P2b) the field draws in pull; the mode asked for stays
+  if (mode === 'push' && !P) { ensurePush(); mode = 'pull'; }
+  if (mode === 'loop' && !LP) { ensureLoop(); mode = 'pull'; }
   const E = mode === 'push' ? P : mode === 'loop' ? LP : R;
   if (E.resize(canvas.width * state.scale, canvas.height * state.scale)) state.n = 0;
   if (!moving && state.n >= state.maxSamples && mode !== 'loop') return false;
@@ -4165,6 +4175,7 @@ async function step() {
     if (grow.active) grow.handover();
     if (!firstFrame) { firstFrame = true; mark('frame'); }
     if (mode === 'pull' && !moving && state.n >= 32) mark('sharp');
+    if (mode === 'pull' && !moving && state.n === 32) keepLast();
   }
   return true;
 }
@@ -4474,7 +4485,7 @@ async function exportAs(kind, where = 'auto', maxFrames = Infinity) {
     }
     if (kind === 'video') return await exportVideo(b, clear, where, maxFrames);
     if (kind === 'splats') {
-      if (!P) throw new Error('no push engine');
+      if (!(await ensurePush())) throw new Error('no push engine');
       // the push engine may never have run (pull mode): give it a histogram first
       P.resize(canvas.width * state.scale, canvas.height * state.scale);
       const v = pushView(b, clear, false, false);
@@ -4951,6 +4962,8 @@ window.__fe = {
   // now (still or moving), the engines, and the archive's growth held off so it adds no GPU work
   view(moving = false) { state.focus = traceCentre(); const b = basis(state.cam); return pullView(b, Math.max(deAt(state.cam.pos), 1e-5), 1, moving); },
   get engines() { return { R, P, LP, S }; },
+  // push and the loop compiled now if they never were (P2b: on first use otherwise)
+  allEngines: async () => { await ensurePush(); await ensureLoop(); return { R, P, LP, S }; },
   quiet(on = true) { benchQuiet = on; },
 };
 
@@ -4963,6 +4976,20 @@ function growJob(text = state.text) {
     time: clock.t, pxH: Math.round(innerHeight * Math.min(devicePixelRatio || 1, 2) * state.scale) };
 }
 let firstFrame = false;
+
+// The view's last sharp frame, kept for a reload (ui/grow.js saveLast; index.html shows it at once). Once the link has
+// been written (600 ms after a change) and the view is still converging; never in a paper figure or a test's dry run.
+let keepTimer = 0;
+function keepLast() {
+  if (EMBED || (window.__fe && window.__fe.dry) || !R || !R.readAccum) return;
+  clearTimeout(keepTimer);
+  const n0 = state.n;
+  keepTimer = setTimeout(async () => {
+    if (state.mode !== 'pull' || state.n < n0) return;   // changed meanwhile
+    const f = await R.readAccum().catch(() => null);
+    if (f && state.n >= n0) saveLast(f, (c) => toneMap(c, state.look.exposure));
+  }, 700);
+}
 
 async function start() {
   const fromHash = readHash();
@@ -4994,27 +5021,16 @@ async function start() {
   }
   showDoc(doc());
   R.device.lost.then((info) => { console.error('device lost', info.message); document.getElementById('nogpu').hidden = false; });
-  // P2 (DESIGN.md "Progressive load"): the field draws from the moment MARCH is in; the other engines compile behind
-  // it, one at a time so they do not stack in the GPU process — the sensing pass first (a grab needs it), then push,
-  // then the loop. Until one is in, what needs it waits (a grab, P to push), as before a formula's JIT. A link that
-  // opens in push or the loop waits for its engine before the first frame.
+  // P2 (DESIGN.md "Progressive load"): the field draws from the moment MARCH is in; the sensing pass (a grab needs it)
+  // compiles behind it. Push and the loop compile only when first asked for (ensurePush, ensureLoop): built behind
+  // every first visit they kept the GPU process busy ~6.5 s, and a reload then waited it out in black (5 s, P2b).
+  // A link that opens in push or the loop waits for its engine before the first frame.
   const engines = (async () => {
     try { S = await createSense(R); } catch (e) { console.error(e); }
     mark('sense');
-    try {
-      P = await createPush(R);
-    } catch (e) {
-      // pull still works without push
-      console.error(e);
-      window.__fe.error = String(e.message || e);
-      if (state.mode === 'push') state.mode = 'pull';
-    }
-    mark('push');
-    try { LP = await createLoop(R); } catch (e) { console.error(e); window.__fe.error = String(e.message || e); }
-    mark('loop');
   })();
-  const opening = state.mode;
-  if (opening !== 'pull') await engines;
+  if (state.mode === 'push') await ensurePush();
+  if (state.mode === 'loop') await ensureLoop();
   remember();
   if (EMBED) {
     // the loop's window: on the plane through the origin facing the camera, &win= its half height
@@ -5023,8 +5039,24 @@ async function start() {
   }
   requestAnimationFrame(tick);
   await engines;
-  // every engine is in: what the rigs wait for
+  // the field and the sensing pass are in: what the rigs wait for (push and the loop: __fe.allEngines())
   window.__fe.ready = true;
+}
+
+// Push and the loop, compiled the first time they are asked for (P2b). Until one is in, the field draws in pull and the
+// mode asked for waits; a failure leaves the field in pull for good.
+let pushBuild = null, loopBuild = null, pushFailed = false, loopFailed = false;
+function ensurePush() {
+  if (P || pushFailed || !R) return Promise.resolve(P);
+  return (pushBuild ||= createPush(R).then((p) => { P = p; mark('push'); return P; }, (e) => {
+    console.error(e); window.__fe.error = String(e.message || e); pushFailed = true; if (state.mode === 'push') state.mode = 'pull'; return null;
+  }));
+}
+function ensureLoop() {
+  if (LP || loopFailed || !R) return Promise.resolve(LP);
+  return (loopBuild ||= createLoop(R).then((l) => { LP = l; mark('loop'); return LP; }, (e) => {
+    console.error(e); window.__fe.error = String(e.message || e); loopFailed = true; if (state.mode === 'loop') state.mode = 'pull'; return null;
+  }));
 }
 
 // A paper figure's play glyph (paper/paper.js) posts { fe: 'play', on }; only from the page framing it.

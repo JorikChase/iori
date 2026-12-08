@@ -358,6 +358,18 @@ iori.me {
         file_server
     }
 
+    # 3DAW web build (github.com/JorikChase/3daw): its scripts/deploy-web.sh rsyncs into /var/www/3daw,
+    # outside the webroot, so this script's rsync --delete never touches it. Cross-origin isolated:
+    # the wasm engine shares memory with its AudioWorklet (SharedArrayBuffer needs COOP + COEP).
+    redir /3daw /3daw/ 308
+    handle_path /3daw/* {
+        root * /var/www/3daw
+        header Cross-Origin-Opener-Policy "same-origin"
+        header Cross-Origin-Embedder-Policy "require-corp"
+        header Cache-Control "no-cache"
+        file_server
+    }
+
     # Route specific sitemap and robots
     rewrite /sitemap.xml /sitemap-3die.xml
     rewrite /robots.txt /robots-3die.txt

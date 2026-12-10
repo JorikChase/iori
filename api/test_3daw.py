@@ -58,6 +58,11 @@ def test_create_with_dev_key_scrubs_and_stores_screenshot():
     assert len(name) > 20  # unguessable
 
 
+def test_key_in_authorization_header():
+    r = client.post("/3daw/tickets", json=ticket(panel="cmdline"), headers={"Authorization": "3DAW-Key dev-key-for-tests-only"})
+    assert r.status_code == 201, r.text
+
+
 def test_key_required_and_checked():
     assert client.post("/3daw/tickets", json=ticket()).status_code == 401
     assert client.post("/3daw/tickets", json=ticket(), headers={"X-3DAW-Key": "nope"}).status_code == 403

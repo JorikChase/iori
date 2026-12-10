@@ -2,7 +2,7 @@
 here; dash.3die.fr/3daw/ lists them (status columns, screenshots, filters).
 
 Auth:
-  - the app: a per-install API key in the `X-3DAW-Key` header (stored in 3DAW's settings, never a
+  - the app: a per-install API key in the `X-3DAW-Key` header (or `Authorization: 3DAW-Key <key>`) (stored in 3DAW's settings, never a
     password). Only the key's SHA-256 is stored here. An admin mints keys on the dash
     (POST /3daw/keys, shown once) or a local dev key comes from DAW_DEV_KEYS (comma-separated,
     for running the API on a laptop; never set in production).
@@ -126,7 +126,11 @@ def make_router(db, now, require_user, require_admin, media_dir: Path, media_bas
         return d
 
     def require_key(request: Request):
+        # X-3DAW-Key: <key>, or Authorization: 3DAW-Key <key> (clients that can only set Authorization)
         key = request.headers.get("x-3daw-key", "").strip()
+        auth = request.headers.get("authorization", "")
+        if not key and auth[:9].lower() == "3daw-key ":
+            key = auth[9:].strip()
         if not key:
             raise HTTPException(401, "missing X-3DAW-Key")
         h = key_hash(key)

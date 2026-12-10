@@ -14,6 +14,7 @@ Config via environment:
   CORS_ORIGINS  (comma-separated, default https://dash.3die.fr,http://localhost:8000,http://127.0.0.1:8000)
   TIMELINE_DIR  (published timeline files, served at iori.me/timeline/data/; default ../timeline/data)
   ORIGINALS_DIR (timeline upload originals, never served; default ./originals)
+  DAW_DEV_KEYS  (3DAW tickets: comma-separated dev keys, local only; production uses /3daw/keys)
 """
 
 import json
@@ -35,6 +36,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import daw
 import timeline
 
 PORT = int(os.environ.get("PORT", "3000"))
@@ -967,6 +969,11 @@ def delete_post(post_id: int, user=Depends(require_user)):
 Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 app.include_router(timeline.make_router(db, now, get_session_user, MEDIA_DIR, MEDIA_BASEURL,
                                         TIMELINE_DIR, ORIGINALS_DIR))
+
+# 3DAW tickets from the app's Share buttons, listed at dash.3die.fr/3daw/ (api/daw.py).
+# DAW_DEV_KEYS: comma-separated keys accepted without the database, for local dev only.
+app.include_router(daw.make_router(db, now, require_user, require_admin, MEDIA_DIR, MEDIA_BASEURL,
+                                   os.environ.get("DAW_DEV_KEYS", "")))
 
 # local dev: serve uploaded media (production serves it via Caddy)
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")

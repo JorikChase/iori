@@ -5,6 +5,31 @@ redir /4cube_volume.html https://iori.me/4cube_volume.html permanent
 redir /aquarium.html https://iori.me/aquarium.html permanent
 redir /bismuth-fluid.html https://iori.me/bismuth-fluid.html permanent
 redir /bubbles.html https://iori.me/bubbles.html permanent
+@x_cas {
+	path /cas/*
+	not {
+		header Sec-Fetch-Dest script
+		header Sec-Fetch-Dest worker
+		header Sec-Fetch-Dest sharedworker
+		header Sec-Fetch-Dest serviceworker
+		header Sec-Fetch-Dest style
+		header Sec-Fetch-Dest image
+		header Sec-Fetch-Dest font
+		header Sec-Fetch-Dest iframe
+		header Sec-Fetch-Dest frame
+		header Sec-Fetch-Dest embed
+		header Sec-Fetch-Dest object
+		header Sec-Fetch-Dest empty
+		header Sec-Fetch-Dest audio
+		header Sec-Fetch-Dest video
+		header Sec-Fetch-Dest track
+		header Sec-Fetch-Dest manifest
+		header Sec-Fetch-Dest audioworklet
+		header Sec-Fetch-Dest paintworklet
+		header Sec-Fetch-Dest xslt
+	}
+}
+redir @x_cas https://iori.me{uri} permanent
 redir /civilisation-builder.html https://iori.me/civilisation-builder.html permanent
 redir /cracks-aberration.html https://iori.me/cracks-aberration.html permanent
 redir /cracks.html https://iori.me/cracks.html permanent
@@ -81,6 +106,7 @@ redir @x_iris_engine https://iori.me{uri} permanent
 redir /iris.html https://iori.me/iris.html permanent
 redir /lambda_cognition.html https://iori.me/lambda_cognition.html permanent
 redir /lighter-flame.html https://iori.me/lighter-flame.html permanent
+redir /lili-web.html https://iori.me/lili-web.html permanent
 redir /lili.html https://iori.me/lili.html permanent
 redir /liquid-automata.html https://iori.me/liquid-automata.html permanent
 redir /mandelbrot-gs.html https://iori.me/mandelbrot-gs.html permanent

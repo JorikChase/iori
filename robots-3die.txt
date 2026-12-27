@@ -28,7 +28,6 @@ Disallow: /audio/probe/
 Disallow: /audio/projects.html
 Disallow: /automata.html
 Disallow: /burger.html
-Disallow: /cas/
 Disallow: /clip.html
 Disallow: /document-diffusion.html
 Disallow: /fractal-engine/icon/carpet/
@@ -39,7 +38,6 @@ Disallow: /fractal-engine/icon/seahorse/
 Disallow: /iris-engine/icon/fitted/
 Disallow: /iris-engine/icon/pupil/
 Disallow: /kalivoda/
-Disallow: /lili-web.html
 Disallow: /moshine/icon/block/
 Disallow: /moshine/icon/magenta/
 Disallow: /moshine/icon/pink/

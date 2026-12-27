@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07",
+  "generated": "2026-12-27",
   "map": {
     "centre": "IORI",
     "start": 90,
@@ -280,6 +280,9 @@
                 "slug": "iori.html"
               },
               {
+                "slug": "lili-web.html"
+              },
+              {
                 "slug": "lili.html"
               }
             ]
@@ -341,6 +344,9 @@
               },
               {
                 "slug": "web3d.html"
+              },
+              {
+                "slug": "cas/index.html"
               }
             ]
           },
@@ -563,6 +569,18 @@
       "og_image": null,
       "lastmod": "2026-11-06",
       "label": "Iridescent Bubbles"
+    },
+    {
+      "slug": "cas/index.html",
+      "title": "iori — CAS 2026",
+      "description": "Links to iori's work for CAS 2026: iori.me, the Iris Engine, Flame Strains, the Fractal Engine and 3die.fr, beside the devlog video.",
+      "category": "hub",
+      "type": "site",
+      "domain": "iori.me",
+      "url": "https://iori.me/cas/",
+      "og_image": null,
+      "lastmod": "2026-12-02",
+      "label": "CAS 2026"
     },
     {
       "slug": "civilisation-builder.html",
@@ -1021,6 +1039,18 @@
       "og_image": null,
       "lastmod": "2026-09-27",
       "label": "Lighter Flame Engine"
+    },
+    {
+      "slug": "lili-web.html",
+      "title": "Lili Web — Spiderweb Toy",
+      "description": "A spiderweb you can spin, tear and flood: Verlet silk, cellular-automata water and one glass material for both.",
+      "category": "experiment",
+      "type": "experiment",
+      "domain": "iori.me",
+      "url": "https://iori.me/lili-web.html",
+      "og_image": null,
+      "lastmod": "2026-11-06",
+      "label": "Lili Web"
     },
     {
       "slug": "lili.html",

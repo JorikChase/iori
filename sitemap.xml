@@ -31,6 +31,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://iori.me/cas/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://iori.me/civilisation-builder.html</loc>
     <lastmod>2026-09-27</lastmod>
     <priority>0.5</priority>
@@ -163,6 +168,11 @@
   <url>
     <loc>https://iori.me/lighter-flame.html</loc>
     <lastmod>2026-09-27</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://iori.me/lili-web.html</loc>
+    <lastmod>2026-11-06</lastmod>
     <priority>0.5</priority>
   </url>
   <url>

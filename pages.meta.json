@@ -472,8 +472,7 @@
       "type": "site",
       "priority": 0.5,
       "menu": false,
-      "hidden": true,
-      "_note": "CAS 2026 application link page; drop hidden to list it"
+      "map_label": "CAS 2026"
     },
     "civilisation-builder.html": {
       "title": "Civilisation Builder — Reaction-Diffusion",
@@ -957,8 +956,7 @@
       "domain": "iori.me",
       "type": "experiment",
       "priority": 0.5,
-      "hidden": true,
-      "todo_note": "in development — unhide when the water rebuild lands"
+      "map_label": "Lili Web"
     },
     "lili.html": {
       "title": "lili — Animated Portrait Study",

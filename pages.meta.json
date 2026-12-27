@@ -1028,6 +1028,18 @@
       "priority": 0.6,
       "lang": "cs"
     },
+    "minachase/index.html": {
+      "title": "Mina Chase — masáže, Praha 2",
+      "description": "Masáž zad, šíje i celého těla ve studiu u Nuselských schodů, Fričova 892/13, Praha 2: klasická a relaxační masáž na 30, 60 nebo 90 minut.",
+      "category": "client",
+      "domain": "3die.fr",
+      "type": "client",
+      "priority": 0.5,
+      "menu": false,
+      "hidden": true,
+      "_note": "client draft (Mina Chase, 2026-12-27): prices to confirm, more photos coming — drop hidden to publish; contact form posts to api.3die.fr/contact (dash inbox); final domain possibly minachase.com (then add it to CORS_ORIGINS)",
+      "lang": "cs"
+    },
     "mirrorbrot-16k.html": {
       "title": "Mirrorbrot — 16K Deep Edition",
       "description": "The mirror-fold Mandelbrot pushed to 16K: deeper zooms, finer boundaries, same infinite fold.",

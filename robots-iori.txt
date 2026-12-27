@@ -38,6 +38,7 @@ Disallow: /fractal-engine/icon/seahorse/
 Disallow: /iris-engine/icon/fitted/
 Disallow: /iris-engine/icon/pupil/
 Disallow: /kalivoda/
+Disallow: /minachase/
 Disallow: /moshine/icon/block/
 Disallow: /moshine/icon/magenta/
 Disallow: /moshine/icon/pink/
